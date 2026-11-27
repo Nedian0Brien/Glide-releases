@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Glide</title>
+    <link>https://nedian0brien.github.io/Glide-releases/</link>
+    <description>Glide 업데이트</description>
+    <language>ko</language>
+    <item>
+      <title>Glide 0.2.0</title>
+      <link>https://nedian0brien.github.io/Glide-releases/</link>
+      <sparkle:version>2</sparkle:version>
+      <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <pubDate>Fri, 27 Nov 2026 09:32:59 +0000</pubDate>
+      <description><![CDATA[<style>body{font:13px/1.5 -apple-system,sans-serif;color-scheme:light dark}h2{font-size:13px;margin:12px 0 4px}ul{margin:0;padding-left:18px}li{margin:3px 0}</style><h2>새 기능</h2>
+<ul>
+  <li><strong>앱별 너비 기억</strong> — 창 너비를 바꾸면 그 앱의 다음 창이 같은 너비로 열립니다. 설정 › 앱 규칙에서 기억한 너비를 보고 지울 수 있습니다.</li>
+  <li><strong>멀티윈도우 앱 탭</strong> — 카카오톡처럼 창을 여러 개 여는 앱의 새 창이 그 앱 열에 탭으로 들어갑니다. 카카오톡은 처음부터 켜져 있고, 다른 앱은 설정 › 앱 규칙이나 메뉴 막대에서 켭니다.</li>
+  <li><strong>앱 묶음</strong> — ⌃⌥G로 오른쪽 열을 지금 열 안에 나란히 붙이고, 메뉴 막대 › 앱 묶음에서 그 배치를 저장해 한 번에 실행합니다. 묶인 앱은 한 열이라 함께 움직입니다.</li>
+  <li><strong>새 탭 바</strong> — 탭 바가 글래스 캡슐로 바뀌었습니다. 탭에 포인터를 올리면 닫기 버튼이 나타납니다.</li>
+  <li><strong>앱 안 업데이트</strong> — 새 버전이 나오면 Glide가 업데이트 창으로 알려 주고 바로 설치합니다. 설정 › 일반에서 자동 확인을 끌 수 있습니다.</li>
+</ul>
+<h2>개선</h2>
+<ul>
+  <li>탭 열에 새 창이 들어올 때 깜빡이지 않고 한 번에 미끄러져 들어갑니다.</li>
+  <li>탭을 바꿀 때 화면이 덮였다 걷히지 않습니다.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/Nedian0Brien/Glide-releases/releases/download/v0.2.0/Glide-0.2.0-arm64.dmg" length="4831372" type="application/octet-stream" sparkle:edSignature="je9mGHK7SaqlL0vloDD2sKvsGlmNpx702ts7vadwtEF5e/cIMfPfzL9aG4yW2Eobr07OEIuRtDIrSa/EZWP/CA=="/>
+    </item>
+  </channel>
+</rss>

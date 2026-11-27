@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glide 0.2.0 다운로드</title>
+<meta name="description" content="트랙패드 스와이프로 가로로 늘어놓은 창 사이를 옮겨 다니는 macOS 창 관리자">
+<link rel="alternate" type="application/rss+xml" title="Glide 업데이트" href="appcast.xml">
+<style>
+  :root {
+    --ink: #16181d; --muted: #5b6070; --paper: #f6f7f9; --card: #ffffff;
+    --rule: #e2e5eb; --mark: #3550e6; --mark-ink: #ffffff;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #f4f5f8; --muted: #a3a8b6; --paper: #101216; --card: #181b21; --rule: #2a2e37; --mark: #8ea2ff; --mark-ink: #0d1022; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: anywhere;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 72px 24px 96px; }
+  .lockup { height: 40px; display: block; }
+  .lede { margin: 20px 0 0; font-size: 19px; color: var(--muted); max-width: 30em; }
+
+  /* 띠: 가운데 창이 화면, 양옆은 가장자리에 걸린 창. 페이지를 열 때 한 번 미끄러진다. */
+  .strip { position: relative; height: 132px; margin: 44px -24px 40px; overflow: hidden; }
+  .strip::before, .strip::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 64px; z-index: 1;
+  }
+  .strip::before { left: 0; background: linear-gradient(90deg, var(--paper), transparent); }
+  .strip::after { right: 0; background: linear-gradient(270deg, var(--paper), transparent); }
+  .rail { display: flex; gap: 10px; height: 100%; padding: 0 24px; animation: glide 1.4s cubic-bezier(.2,.8,.2,1) .2s both; }
+  .rail span { flex: 0 0 auto; border-radius: 12px; background: var(--card); border: 1px solid var(--rule); }
+  .rail span:nth-child(1) { width: 150px; }
+  .rail span:nth-child(2) { width: 230px; }
+  .rail span:nth-child(3) { width: 260px; border-color: var(--mark); box-shadow: 0 0 0 1px var(--mark); }
+  .rail span:nth-child(4) { width: 190px; }
+  .rail span:nth-child(5) { width: 240px; }
+  @keyframes glide { from { transform: translateX(-220px); } to { transform: translateX(-120px); } }
+  @media (prefers-reduced-motion: reduce) { .rail { animation: none; transform: translateX(-120px); } }
+
+  .download {
+    display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 999px;
+    background: var(--mark); color: var(--mark-ink); font-weight: 600; font-size: 17px; text-decoration: none;
+  }
+  .download:hover { filter: brightness(1.06); }
+  .download:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .download svg { width: 18px; height: 18px; }
+  .meta { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+  .upgrade {
+    margin: 32px 0 0; padding: 16px 18px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule);
+    font-size: 15px;
+  }
+  .upgrade strong { font-weight: 600; }
+  h2 { margin: 56px 0 4px; font-size: 22px; letter-spacing: -0.01em; }
+  .date { margin: 0; color: var(--muted); font-size: 14px; }
+  .notes h2 { margin: 28px 0 8px; font-size: 16px; color: var(--muted); font-weight: 600; }
+  .notes ul { margin: 0; padding-left: 20px; }
+  .notes li { margin: 6px 0; }
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-dark.svg">
+    <img class="lockup" src="brand/lockup.svg" alt="Glide">
+  </picture>
+  <p class="lede">창을 가로 띠에 열 단위로 늘어놓고, 트랙패드 스와이프로 열 사이를 옮겨 다니는 macOS 창 관리자.</p>
+
+  <div class="strip" aria-hidden="true"><div class="rail"><span></span><span></span><span></span><span></span><span></span></div></div>
+
+  <a class="download" href="https://github.com/Nedian0Brien/Glide-releases/releases/download/v0.2.0/Glide-0.2.0-arm64.dmg">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>
+    Glide 0.2.0 다운로드
+  </a>
+  <p class="meta">macOS 27 이상, Apple silicon용, 4.8MB. Apple 공증을 거친 DMG입니다.</p>
+
+  <p class="upgrade"><strong>0.1.0을 쓰고 있다면</strong> 이번 한 번만 이 페이지에서 받아 Applications 폴더의 Glide를 바꿔 주세요. 권한은 그대로 유지되고, 다음 버전부터는 Glide가 알려 주면 앱 안에서 설치합니다.</p>
+
+  <h2>0.2.0에서 달라진 점</h2>
+  <p class="date">2026년 11월 27일</p>
+  <div class="notes">
+    <h2>새 기능</h2>
+    <ul>
+      <li><strong>앱별 너비 기억</strong> — 창 너비를 바꾸면 그 앱의 다음 창이 같은 너비로 열립니다. 설정 › 앱 규칙에서 기억한 너비를 보고 지울 수 있습니다.</li>
+      <li><strong>멀티윈도우 앱 탭</strong> — 카카오톡처럼 창을 여러 개 여는 앱의 새 창이 그 앱 열에 탭으로 들어갑니다. 카카오톡은 처음부터 켜져 있고, 다른 앱은 설정 › 앱 규칙이나 메뉴 막대에서 켭니다.</li>
+      <li><strong>앱 묶음</strong> — ⌃⌥G로 오른쪽 열을 지금 열 안에 나란히 붙이고, 메뉴 막대 › 앱 묶음에서 그 배치를 저장해 한 번에 실행합니다. 묶인 앱은 한 열이라 함께 움직입니다.</li>
+      <li><strong>새 탭 바</strong> — 탭 바가 글래스 캡슐로 바뀌었습니다. 탭에 포인터를 올리면 닫기 버튼이 나타납니다.</li>
+      <li><strong>앱 안 업데이트</strong> — 새 버전이 나오면 Glide가 업데이트 창으로 알려 주고 바로 설치합니다. 설정 › 일반에서 자동 확인을 끌 수 있습니다.</li>
+    </ul>
+    <h2>개선</h2>
+    <ul>
+      <li>탭 열에 새 창이 들어올 때 깜빡이지 않고 한 번에 미끄러져 들어갑니다.</li>
+      <li>탭을 바꿀 때 화면이 덮였다 걷히지 않습니다.</li>
+    </ul>
+  </div>
+
+  <footer>이전 버전은 <a href="https://github.com/Nedian0Brien/Glide-releases/releases">릴리스 목록</a>에 있습니다.</footer>
+</main>
+</body>
+</html>
