@@ -2,89 +2,295 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Glide 0.2.0 다운로드</title>
-<meta name="description" content="트랙패드 스와이프로 가로로 늘어놓은 창 사이를 옮겨 다니는 macOS 창 관리자">
+<meta name="description" content="창을 가로 띠에 열 단위로 놓고 트랙패드 스와이프로 열 사이를 옮겨 다니는 macOS 창 관리자">
 <link rel="alternate" type="application/rss+xml" title="Glide 업데이트" href="appcast.xml">
+<script>
+  /* 고른 테마를 첫 그리기 전에 적용한다. 값이 없으면 시스템 설정을 따른다. */
+  try { const t = localStorage.getItem('glide-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <style>
+  /* 첫 화면(제목·다운로드) → 띠 데모 → 기능 카드 → 설치 → 패치노트. 색은 브랜드 규칙(docs/brand/README.md)을 따른다. */
   :root {
-    --ink: #16181d; --muted: #5b6070; --paper: #f6f7f9; --card: #ffffff;
-    --rule: #e2e5eb; --mark: #3550e6; --mark-ink: #ffffff;
-    color-scheme: light dark;
+    --bg: #f7f8fa; --fg: #16181d; --muted: #5b6070; --rule: #e2e5eb; --card: #ffffff; --soft: #eef0f4;
+    --accent: #3550e6; --accent-ink: #ffffff;
+    --mini-bg: linear-gradient(160deg, #e7ebf3, #d9dfea); --mini-win: #ffffff; --mini-edge: rgba(22,24,29,.1); --mini-hl: #dfe5fb; --mini-hl-edge: rgba(53,80,230,.55); --mini-chip: rgba(22,24,29,.14);
+    --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    color-scheme: light;
   }
-  @media (prefers-color-scheme: dark) {
-    :root { --ink: #f4f5f8; --muted: #a3a8b6; --paper: #101216; --card: #181b21; --rule: #2a2e37; --mark: #8ea2ff; --mark-ink: #0d1022; }
-  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #0f1115; --fg: #f4f5f8; --muted: #a3a8b6; --rule: #262a33; --card: #171a20; --soft: #1c2027;
+    --accent: #8ea2ff; --accent-ink: #0d1022;
+    --mini-bg: linear-gradient(160deg, #1b2030, #12151d); --mini-win: #2b3142; --mini-edge: rgba(255,255,255,.08); --mini-hl: #3a4466; --mini-hl-edge: rgba(142,162,255,.6); --mini-chip: rgba(255,255,255,.14);
+    color-scheme: dark; } }
+  :root[data-theme="dark"] {
+    --bg: #0f1115; --fg: #f4f5f8; --muted: #a3a8b6; --rule: #262a33; --card: #171a20; --soft: #1c2027;
+    --accent: #8ea2ff; --accent-ink: #0d1022;
+    --mini-bg: linear-gradient(160deg, #1b2030, #12151d); --mini-win: #2b3142; --mini-edge: rgba(255,255,255,.08); --mini-hl: #3a4466; --mini-hl-edge: rgba(142,162,255,.6); --mini-chip: rgba(255,255,255,.14);
+    color-scheme: dark; }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--paper); color: var(--ink);
-    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
-    -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: anywhere;
-  }
-  main { max-width: 640px; margin: 0 auto; padding: 72px 24px 96px; }
-  .lockup { height: 40px; display: block; }
-  .lede { margin: 20px 0 0; font-size: 19px; color: var(--muted); max-width: 30em; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sys); -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: anywhere; transition: background-color .3s, color .3s; }
+  a { color: inherit; }
+  .in { max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 
-  /* 띠: 가운데 창이 화면, 양옆은 가장자리에 걸린 창. 페이지를 열 때 한 번 미끄러진다. */
-  .strip { position: relative; height: 132px; margin: 44px -24px 40px; overflow: hidden; }
-  .strip::before, .strip::after {
-    content: ""; position: absolute; top: 0; bottom: 0; width: 64px; z-index: 1;
-  }
-  .strip::before { left: 0; background: linear-gradient(90deg, var(--paper), transparent); }
-  .strip::after { right: 0; background: linear-gradient(270deg, var(--paper), transparent); }
-  .rail { display: flex; gap: 10px; height: 100%; padding: 0 24px; animation: glide 1.4s cubic-bezier(.2,.8,.2,1) .2s both; }
-  .rail span { flex: 0 0 auto; border-radius: 12px; background: var(--card); border: 1px solid var(--rule); }
-  .rail span:nth-child(1) { width: 150px; }
-  .rail span:nth-child(2) { width: 230px; }
-  .rail span:nth-child(3) { width: 260px; border-color: var(--mark); box-shadow: 0 0 0 1px var(--mark); }
-  .rail span:nth-child(4) { width: 190px; }
-  .rail span:nth-child(5) { width: 240px; }
-  @keyframes glide { from { transform: translateX(-220px); } to { transform: translateX(-120px); } }
-  @media (prefers-reduced-motion: reduce) { .rail { animation: none; transform: translateX(-120px); } }
+  /* 머리 */
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: calc(20px + env(safe-area-inset-top, 0px)) 0; }
+  .lock { display: block; height: 30px; width: auto; }
+  .lock .m { fill: var(--accent); } .lock .n { stroke: var(--fg); }
+  .theme { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 13px; color: var(--muted); background: var(--card); border: 1px solid var(--rule); border-radius: 999px; padding: 6px 12px 6px 9px; cursor: pointer; }
+  .theme:hover { color: var(--fg); }
+  .theme:focus-visible, .dl:focus-visible, .demo:focus-visible, .dots button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .theme svg { width: 16px; height: 16px; }
+  .theme [data-icon] { display: none; }
+  .theme[data-mode="system"] [data-icon="system"], .theme[data-mode="light"] [data-icon="light"], .theme[data-mode="dark"] [data-icon="dark"] { display: block; }
 
-  .download {
-    display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 999px;
-    background: var(--mark); color: var(--mark-ink); font-weight: 600; font-size: 17px; text-decoration: none;
+  /* 첫 화면 */
+  .hero { padding-block: 64px 36px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 56px; align-items: end; }
+  h1 { margin: 0; font-size: clamp(36px, 5.4vw, 60px); line-height: 1.12; letter-spacing: -.035em; font-weight: 700; text-wrap: balance; }
+  .cta { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+  .lede { margin: 0; color: var(--muted); font-size: 18px; max-width: 28em; }
+  .dl { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; white-space: nowrap; background: var(--accent); color: var(--accent-ink); padding: 15px 24px; border-radius: 14px; font-size: 17px; box-shadow: 0 6px 20px color-mix(in oklab, var(--accent) 28%, transparent); transition: transform .2s, filter .2s; }
+  .dl:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .dl svg { width: 18px; height: 18px; flex: 0 0 auto; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .chips li { font-size: 13px; color: var(--muted); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--rule); background: var(--card); }
+
+  /* 띠 데모 */
+  .demo-wrap { display: flex; flex-direction: column; gap: 14px; color: var(--muted); }
+  .demo { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 18px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; box-shadow: 0 30px 80px rgba(20,30,60,.18), 0 0 0 1px var(--rule); }
+  .demo.dragging { cursor: grabbing; }
+  .hint { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13.5px; flex-wrap: wrap; }
+  .dots { display: flex; gap: 6px; }
+  .dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 4px; background: var(--fg); opacity: .22; cursor: pointer; transition: width .3s, opacity .3s; }
+  .dots button.on { width: 22px; opacity: .75; }
+  .stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; font: 13px/1.4 var(--sys); color: #1d1f24; }
+  .wall { position: absolute; inset: 0; background: radial-gradient(120% 90% at 18% 10%, #c9d3e6 0%, transparent 60%), radial-gradient(90% 80% at 85% 90%, #b9c1d6 0%, transparent 60%), linear-gradient(160deg, #dfe4ee, #c4cbdb); }
+  .mbar { position: absolute; inset: 0 0 auto; height: 30px; display: flex; align-items: center; gap: 18px; padding: 0 16px; background: rgba(255,255,255,.42); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 3; }
+  .mbar .app { font-weight: 700; min-width: 64px; } .mbar .sp { flex: 1; } .mbar svg { width: 16px; height: 16px; display: block; }
+  .rail { position: absolute; left: 0; top: 48px; bottom: 96px; display: flex; gap: 16px; transition: transform .62s cubic-bezier(.2,.8,.2,1); z-index: 1; }
+  .demo.dragging .rail { transition: none; }
+  .col { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; transition: opacity .4s; }
+  .tabs { align-self: center; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.5); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255,255,255,.6); box-shadow: 0 4px 16px rgba(20,30,60,.12); font-size: 12px; }
+  .tabs span { padding: 3px 14px; border-radius: 999px; color: #4a4f5c; }
+  .tabs span.on { background: #fff; color: #16181d; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .win { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 16px; background: #fff; overflow: hidden; box-shadow: 0 0 0 .5px rgba(0,0,0,.18), 0 18px 48px rgba(16,24,48,.22); }
+  .wbar { height: 38px; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid rgba(0,0,0,.06); font-size: 12.5px; font-weight: 600; }
+  .wbar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; flex: 0 0 auto; }
+  .wbar i:nth-child(2) { background: #febc2e; } .wbar i:nth-child(3) { background: #28c840; margin-right: 10px; }
+  .wbar .url { flex: 1; height: 24px; border-radius: 7px; background: rgba(0,0,0,.05); display: flex; align-items: center; justify-content: center; font-weight: 400; color: #5b6070; }
+  .wbody { flex: 1; min-height: 0; display: flex; }
+  .bar { height: 8px; border-radius: 4px; background: rgba(0,0,0,.08); }
+  .web { padding: 26px 30px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .web h4 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
+  .web .pic { height: 150px; border-radius: 12px; background: linear-gradient(135deg, #d8def0, #eef1f8); }
+  .chat { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 18px 16px; background: #b8cbe0; }
+  .msg { max-width: 72%; padding: 8px 12px; border-radius: 14px; background: #fff; color: #16181d; }
+  .msg.me { align-self: flex-end; background: #f5e27a; }
+  .msg small { display: block; font-size: 11px; color: #5b6070; margin-bottom: 2px; }
+  .ide { flex: 1; display: grid; grid-template-columns: 170px 1fr; }
+  .ide nav { background: rgba(0,0,0,.035); padding: 14px 12px; font-size: 12px; display: flex; flex-direction: column; gap: 5px; color: #4a4f5c; }
+  .ide nav .on { background: #3550e6; color: #fff; border-radius: 5px; padding: 1px 6px; margin: 0 -6px; }
+  .ide pre { margin: 0; padding: 16px 18px; font: 12.5px/1.75 var(--mono); color: #2b2f38; white-space: pre; overflow: hidden; }
+  .k { color: #a3368c; } .t { color: #3a63a8; } .s { color: #b14a2b; } .c { color: #6c7a6c; }
+  .memo { flex: 1; display: grid; grid-template-columns: 150px 1fr; }
+  .memo ul { margin: 0; padding: 12px 8px; list-style: none; background: rgba(0,0,0,.03); display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+  .memo li { padding: 6px 8px; border-radius: 6px; } .memo li.on { background: #f5e27a; color: #16181d; }
+  .memo li small { display: block; color: #8a8f9c; font-size: 11px; }
+  .memo article { padding: 20px 22px; display: flex; flex-direction: column; gap: 8px; }
+  .memo h5 { margin: 0; font-size: 18px; }
+  .memo label { display: flex; gap: 8px; align-items: center; } .memo label::before { content: ""; width: 13px; height: 13px; border: 1.5px solid #9aa0ad; border-radius: 50%; }
+  .memo label.done { color: #8a8f9c; text-decoration: line-through; } .memo label.done::before { background: #e2a53a; border-color: #e2a53a; }
+  .cal { flex: 1; display: grid; grid-template-columns: 46px 1fr; grid-template-rows: repeat(8, 1fr); padding: 10px 14px 10px 4px; font-size: 11px; color: #8a8f9c; position: relative; }
+  .cal span { border-top: 1px solid rgba(0,0,0,.07); grid-column: 2; }
+  .cal em { font-style: normal; grid-column: 1; text-align: right; padding-right: 8px; transform: translateY(-7px); }
+  .ev { position: absolute; left: 64px; right: 18px; border-radius: 6px; padding: 5px 9px; font-size: 12px; color: #1d2a52; background: #d5dcf6; border-left: 3px solid #5a6fd8; }
+  .ev.b { background: #f1e2cf; color: #4d3412; border-color: #c98f3d; } .ev.c { background: #d8eadf; color: #1f4430; border-color: #4f9a6c; }
+  .sdock { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 10px; padding: 9px 12px; border-radius: 22px; background: rgba(255,255,255,.45); backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6); border: 1px solid rgba(255,255,255,.6); box-shadow: 0 10px 30px rgba(20,30,60,.16); z-index: 2; }
+  .sdock div { position: relative; width: 46px; height: 46px; display: grid; place-items: center; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+  .sdock svg { width: 30px; height: 30px; }
+  .sdock div::after { content: ""; position: absolute; bottom: -6px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #16181d; opacity: 0; transition: opacity .3s; }
+  .sdock div.on { transform: translateY(-4px); } .sdock div.on::after { opacity: 1; }
+  .gest { position: absolute; right: 26px; bottom: 22px; width: 128px; height: 84px; border-radius: 14px; background: rgba(255,255,255,.4); border: 1px solid rgba(255,255,255,.6); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); z-index: 2; opacity: 0; transition: opacity .3s; }
+  .gest.show { opacity: 1; }
+  .gest i { position: absolute; left: 57px; width: 13px; height: 13px; border-radius: 50%; background: rgba(22,24,29,.5); }
+  .gest i:nth-child(1) { top: 14px; } .gest i:nth-child(2) { top: 30px; } .gest i:nth-child(3) { top: 46px; } .gest i:nth-child(4) { top: 62px; transform: translateX(-6px); }
+  .gest.l i { animation: swipeL .7s cubic-bezier(.3,.7,.3,1) both; } .gest.r i { animation: swipeR .7s cubic-bezier(.3,.7,.3,1) both; }
+  @keyframes swipeL { from { translate: 32px 0; opacity: 0; } 25% { opacity: 1; } to { translate: -32px 0; opacity: 0; } }
+  @keyframes swipeR { from { translate: -32px 0; opacity: 0; } 25% { opacity: 1; } to { translate: 32px 0; opacity: 0; } }
+  /* 데모의 다크 테마 */
+  .demo.dark .stage { color: #e8eaf0; }
+  .demo.dark .wall { background: radial-gradient(120% 90% at 18% 10%, #2b3550 0%, transparent 60%), radial-gradient(90% 80% at 85% 90%, #1f2438 0%, transparent 60%), linear-gradient(160deg, #161a26, #0e1119); }
+  .demo.dark .mbar { background: rgba(20,22,30,.5); }
+  .demo.dark .tabs { background: rgba(40,44,58,.55); border-color: rgba(255,255,255,.12); }
+  .demo.dark .tabs span { color: #b9bfce; } .demo.dark .tabs span.on { background: rgba(255,255,255,.16); color: #fff; }
+  .demo.dark .win { background: #1e2028; box-shadow: 0 0 0 .5px rgba(255,255,255,.14), 0 18px 48px rgba(0,0,0,.5); }
+  .demo.dark .wbar { border-color: rgba(255,255,255,.07); }
+  .demo.dark .wbar .url { background: rgba(255,255,255,.07); color: #a3a8b6; }
+  .demo.dark .bar { background: rgba(255,255,255,.09); }
+  .demo.dark .web .pic { background: linear-gradient(135deg, #2a3146, #22262f); }
+  .demo.dark .chat { background: #2a3444; }
+  .demo.dark .ide nav, .demo.dark .memo ul { background: rgba(255,255,255,.03); color: #a3a8b6; }
+  .demo.dark .ide pre { color: #d9dce4; }
+  .demo.dark .k { color: #e28ad0; } .demo.dark .t { color: #8fb4ff; } .demo.dark .s { color: #f0a283; } .demo.dark .c { color: #8a9a8a; }
+  .demo.dark .cal span { border-color: rgba(255,255,255,.07); }
+  .demo.dark .ev { background: #2b3358; color: #dfe5ff; } .demo.dark .ev.b { background: #4a3a24; color: #f6e3c6; } .demo.dark .ev.c { background: #23412f; color: #d4f0de; }
+  .demo.dark .sdock { background: rgba(36,40,54,.6); border-color: rgba(255,255,255,.1); }
+  .demo.dark .sdock div::after { background: #fff; }
+  .demo.dark .gest { background: rgba(36,40,54,.55); border-color: rgba(255,255,255,.12); }
+  .demo.dark .gest i { background: rgba(255,255,255,.75); }
+
+  /* 절 */
+  section { padding-block: 88px 0; }
+  .sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 56px; align-items: end; margin-bottom: 28px; }
+  h2 { margin: 0; font-size: clamp(26px, 3.4vw, 34px); letter-spacing: -.025em; line-height: 1.2; text-wrap: balance; }
+  .sec-head p { margin: 0; color: var(--muted); }
+
+  /* 기능 카드 */
+  .feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .feat { background: var(--card); border: 1px solid var(--rule); border-radius: 20px; padding: 14px 14px 22px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .feat h3 { margin: 10px 6px 0; font-size: 17px; letter-spacing: -.01em; }
+  .feat p { margin: 0 6px; color: var(--muted); font-size: 14.5px; }
+  kbd { font: 12.5px var(--mono); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--rule); background: var(--soft); color: var(--fg); white-space: nowrap; }
+  .mini { position: relative; height: 140px; border-radius: 12px; background: var(--mini-bg); overflow: hidden; }
+  .mini i { position: absolute; top: 24px; bottom: 24px; border-radius: 7px; background: var(--mini-win); border: 1px solid var(--mini-edge); box-shadow: 0 4px 12px rgba(16,24,48,.08); }
+  .mini i.hl { background: var(--mini-hl); border-color: var(--mini-hl-edge); }
+  .m-swipe .rr { position: absolute; inset: 0; animation: mSwipe 6s cubic-bezier(.2,.8,.2,1) infinite; }
+  .m-swipe i:nth-child(1) { left: -40px; width: 60px; } .m-swipe i:nth-child(2) { left: 30px; width: 96px; } .m-swipe i:nth-child(3) { left: 136px; width: 74px; } .m-swipe i:nth-child(4) { left: 220px; width: 96px; } .m-swipe i:nth-child(5) { left: 326px; width: 64px; }
+  @keyframes mSwipe { 0%, 25% { transform: translateX(10%); } 33%, 58% { transform: translateX(calc(10% - 106px)); } 66%, 91% { transform: translateX(calc(10% - 190px)); } 100% { transform: translateX(10%); } }
+  .m-new i.a { left: 10%; width: 30%; } .m-new i.b { left: 44%; width: 26%; animation: mNewB 5s cubic-bezier(.2,.8,.2,1) infinite; } .m-new i.c { left: 44%; width: 30%; animation: mNewC 5s cubic-bezier(.2,.8,.2,1) infinite; }
+  @keyframes mNewB { 0%, 20% { opacity: 0; transform: translateY(14px) scale(.96); } 40%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes mNewC { 0%, 20% { transform: none; } 40%, 88% { transform: translateX(100%); } 100% { transform: none; } }
+  .m-tabs .cap { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 2px; border-radius: 99px; background: var(--mini-chip); }
+  .m-tabs .cap b { width: 34px; height: 10px; border-radius: 99px; }
+  .m-tabs .cap b:first-child { animation: mTabA 4s steps(1) infinite; } .m-tabs .cap b:last-child { animation: mTabB 4s steps(1) infinite; }
+  @keyframes mTabA { 0% { background: var(--mini-win); } 50% { background: transparent; } }
+  @keyframes mTabB { 0% { background: transparent; } 50% { background: var(--mini-win); } }
+  .m-tabs i { left: 28%; right: 28%; top: 30px; }
+  .m-tabs i.b { animation: mTabW 4s steps(1) infinite; }
+  @keyframes mTabW { 0% { opacity: 0; } 50% { opacity: 1; } }
+  .m-tabs i.b::before { content: ""; position: absolute; inset: 12px 14px auto; height: 6px; border-radius: 3px; background: var(--mini-chip); }
+  .m-group i.a { left: 25%; width: 23%; } .m-group i.b { left: 52%; width: 23%; animation: mGroup 5s cubic-bezier(.2,.8,.2,1) infinite; }
+  .m-group .frame { position: absolute; top: 16px; bottom: 16px; left: calc(25% - 7px); width: calc(50% + 14px); border: 1.5px dashed transparent; border-radius: 11px; animation: mGroupF 5s infinite; }
+  @keyframes mGroup { 0%, 15% { transform: translateX(28%); opacity: .45; } 40%, 100% { transform: none; opacity: 1; } }
+  @keyframes mGroupF { 0%, 38% { border-color: transparent; } 48%, 90% { border-color: var(--mini-hl-edge); } 100% { border-color: transparent; } }
+  .m-dock i { left: 10%; right: 10%; top: 16px; bottom: 34px; }
+  .m-dock .dk { position: absolute; left: 50%; bottom: 9px; translate: -50% 44px; display: flex; gap: 5px; padding: 5px 7px; border-radius: 10px; background: var(--mini-chip); backdrop-filter: blur(6px); animation: mDock 4.5s cubic-bezier(.2,.8,.2,1) infinite; }
+  .m-dock .dk b { width: 15px; height: 15px; border-radius: 4px; background: var(--mini-win); border: 1px solid var(--mini-edge); } .m-dock .dk b:nth-child(2) { background: var(--accent); border-color: transparent; }
+  .m-dock .ptr { position: absolute; left: 61%; width: 11px; height: 15px; clip-path: polygon(0 0, 100% 70%, 45% 70%, 30% 100%); background: var(--fg); animation: mPtr 4.5s cubic-bezier(.2,.8,.2,1) infinite; }
+  @keyframes mDock { 0%, 30% { translate: -50% 44px; } 42%, 80% { translate: -50% 0; } 92%, 100% { translate: -50% 44px; } }
+  @keyframes mPtr { 0% { top: 40px; } 30%, 80% { top: 118px; } 100% { top: 40px; } }
+  .m-tool i.w { left: 30%; right: 12%; }
+  .m-tool .panel { position: absolute; top: 14px; bottom: 14px; left: 8px; width: 34%; border-radius: 10px; background: var(--mini-win); border: 1px solid var(--mini-edge); box-shadow: 0 8px 20px rgba(16,24,48,.14); padding: 8px; display: flex; flex-direction: column; gap: 6px; animation: mTool 5s cubic-bezier(.2,.8,.2,1) infinite; }
+  .m-tool .panel b { height: 18px; border-radius: 5px; background: var(--mini-chip); } .m-tool .panel b:first-child { background: var(--mini-hl); height: 30px; }
+  .m-tool .ptr { position: absolute; top: 62px; width: 11px; height: 15px; clip-path: polygon(0 0, 100% 70%, 45% 70%, 30% 100%); background: var(--fg); animation: mToolP 5s cubic-bezier(.2,.8,.2,1) infinite; }
+  @keyframes mTool { 0%, 28% { transform: translateX(-112%); } 40%, 82% { transform: none; } 94%, 100% { transform: translateX(-112%); } }
+  @keyframes mToolP { 0% { left: 55%; } 26%, 84% { left: 2px; } 100% { left: 55%; } }
+  @media (prefers-reduced-motion: reduce) { .mini *, .mini .rr { animation: none !important; } .rail, .sdock div { transition: none; } .gest { display: none; } }
+
+  /* 설치 */
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .step { background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .step b { font: 500 13px var(--mono); color: var(--accent); }
+  .step h3 { margin: 0; font-size: 17px; }
+  .step p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .perm { margin: 6px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .perm li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--rule); }
+  .perm em { font-style: normal; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+
+  /* 패치노트 */
+  .release { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px 56px; padding-bottom: 32px; }
+  .ver { display: flex; flex-direction: column; gap: 10px; }
+  .ver h2 strong { display: block; font: 500 .95em var(--mono); letter-spacing: -.02em; color: var(--accent); }
+  .ver span { color: var(--muted); font-size: 14px; }
+  .notes { max-width: 44em; }
+  .notes h2 { margin: 0 0 12px; font-size: 13px; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  .notes ul { margin: 0 0 28px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .notes li { padding-left: 18px; position: relative; }
+  .notes li::before { content: ""; position: absolute; left: 0; top: .7em; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
+  .notes strong { font-weight: 600; }
+  .upgrade { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--soft); color: var(--muted); font-size: 14.5px; }
+  footer { margin-top: 72px; border-top: 1px solid var(--rule); padding-block: 24px calc(40px + env(safe-area-inset-bottom, 0px)); color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .hero, .sec-head, .release { grid-template-columns: 1fr; }
+    .hero { padding-top: 44px; }
+    .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps { grid-template-columns: 1fr; }
+    .demo { border-radius: 12px; }
   }
-  .download:hover { filter: brightness(1.06); }
-  .download:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  .download svg { width: 18px; height: 18px; }
-  .meta { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
-  .upgrade {
-    margin: 32px 0 0; padding: 16px 18px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule);
-    font-size: 15px;
+  @media (max-width: 560px) {
+    .feats { grid-template-columns: 1fr; }
+    .theme span { display: none; }
+    .theme { padding: 7px; }
+    section { padding-top: 64px; }
   }
-  .upgrade strong { font-weight: 600; }
-  h2 { margin: 56px 0 4px; font-size: 22px; letter-spacing: -0.01em; }
-  .date { margin: 0; color: var(--muted); font-size: 14px; }
-  .notes h2 { margin: 28px 0 8px; font-size: 16px; color: var(--muted); font-weight: 600; }
-  .notes ul { margin: 0; padding-left: 20px; }
-  .notes li { margin: 6px 0; }
-  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; }
-  footer a { color: inherit; }
 </style>
 </head>
 <body>
-<main>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-dark.svg">
-    <img class="lockup" src="brand/lockup.svg" alt="Glide">
-  </picture>
-  <p class="lede">창을 가로 띠에 열 단위로 늘어놓고, 트랙패드 스와이프로 열 사이를 옮겨 다니는 macOS 창 관리자.</p>
+<div class="in">
+  <header class="top">
+    <svg class="lock" viewBox="0 36 280 86" role="img" aria-label="Glide"><g class="m" transform="translate(0 34) scale(4)"><rect x="1.5" y="4" width="2.5" height="10" rx="1.25"/><rect x="6" y="1.5" width="6" height="15" rx="2"/><rect x="14" y="4" width="2.5" height="10" rx="1.25"/></g><g class="n" transform="translate(88 0)" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="80" r="15.5"/><path d="M35.5 64.5 V100 A15.5 15.5 0 0 1 9.04 110.96"/><path d="M56.5 44.5 V95.5"/><path d="M77.5 64.5 V95.5"/><path d="M75 50 H80"/><circle cx="114" cy="80" r="15.5"/><path d="M129.5 44.5 V95.5"/><path d="M149.5 80 H180.5 A15.5 15.5 0 1 0 175.96 90.96"/></g></svg>
+    <button class="theme" type="button" id="theme" data-mode="system" aria-label="테마: 시스템 설정">
+      <svg data-icon="system" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>
+      <svg data-icon="light" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg>
+      <svg data-icon="dark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13.5 9.6A6 6 0 1 1 6.4 2.5a4.8 4.8 0 0 0 7.1 7.1z"/></svg>
+      <span>시스템</span>
+    </button>
+  </header>
 
-  <div class="strip" aria-hidden="true"><div class="rail"><span></span><span></span><span></span><span></span><span></span></div></div>
+  <main>
+    <div class="hero">
+      <h1>창을 가로로 늘어놓고, 스와이프로 넘깁니다.</h1>
+      <div class="cta">
+        <p class="lede">Glide는 창을 가로 띠에 열 단위로 놓고, 트랙패드 스와이프로 열 사이를 옮겨 다니는 macOS 창 관리자입니다.</p>
+        <a class="dl" href="https://github.com/Nedian0Brien/Glide-releases/releases/download/v0.2.0/Glide-0.2.0-arm64.dmg"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>Glide 0.2.0 다운로드</a>
+        <ul class="chips"><li>macOS 27 이상</li><li>Apple silicon</li><li>4.8MB</li><li>Apple 공증</li></ul>
+      </div>
+    </div>
 
-  <a class="download" href="https://github.com/Nedian0Brien/Glide-releases/releases/download/v0.2.0/Glide-0.2.0-arm64.dmg">
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>
-    Glide 0.2.0 다운로드
-  </a>
-  <p class="meta">macOS 27 이상, Apple silicon용, 4.8MB. Apple 공증을 거친 DMG입니다.</p>
+    <div class="demo-wrap">
+      <div class="demo" id="demo" tabindex="0" role="region" aria-roledescription="데모" aria-label="Glide 띠 데모. 가로로 스크롤하거나 끌거나 좌우 화살표 키로 열을 옮깁니다."></div>
+      <div class="hint"><span>데모 위에서 가로로 스크롤하거나 끌어 보세요.</span><div class="dots" id="dots"></div></div>
+    </div>
 
-  <p class="upgrade"><strong>0.1.0을 쓰고 있다면</strong> 이번 한 번만 이 페이지에서 받아 Applications 폴더의 Glide를 바꿔 주세요. 권한은 그대로 유지되고, 다음 버전부터는 Glide가 알려 주면 앱 안에서 설치합니다.</p>
+    <section aria-labelledby="features">
+      <div class="sec-head">
+        <h2 id="features">창이 한 줄로 늘어서고, 화면은 그 위를 미끄러집니다.</h2>
+        <p>새 창은 지금 창 오른쪽에 열로 들어오고, 화면 밖으로 밀린 창은 가장자리에 걸쳐 둡니다. 메뉴 막대에 머물고 Dock에는 나오지 않습니다.</p>
+      </div>
+      <div class="feats">
+        <article class="feat"><div class="mini m-swipe" aria-hidden="true"><div class="rr"><i></i><i class="hl"></i><i></i><i></i><i></i></div></div>
+          <h3>스와이프로 열 이동</h3><p>네 손가락으로 쓸거나 <kbd>⌃⌥</kbd>를 누른 채 두 손가락으로 스크롤하면 옆 열이 화면으로 들어옵니다. <kbd>⌃⌥←</kbd> <kbd>⌃⌥→</kbd>로도 옮깁니다.</p></article>
+        <article class="feat"><div class="mini m-new" aria-hidden="true"><i class="a"></i><i class="c"></i><i class="b hl"></i></div>
+          <h3>새 창은 오른쪽 열로</h3><p>새 창이 지금 창 바로 오른쪽에 들어오고, 다른 창의 너비는 그대로입니다. 창 너비를 바꾸면 그 앱의 다음 창이 같은 너비로 열립니다.</p></article>
+        <article class="feat"><div class="mini m-tabs" aria-hidden="true"><div class="cap"><b></b><b></b></div><i></i><i class="b hl"></i></div>
+          <h3>멀티윈도우 앱 탭</h3><p>카카오톡처럼 창을 여러 개 여는 앱의 새 창은 그 앱 열에 탭으로 모입니다. 열 위의 탭 바에서 창을 고릅니다.</p></article>
+        <article class="feat"><div class="mini m-group" aria-hidden="true"><div class="frame"></div><i class="a"></i><i class="b hl"></i></div>
+          <h3>앱 묶음</h3><p><kbd>⌃⌥G</kbd>로 오른쪽 열을 지금 열 안에 나란히 붙입니다. 메뉴 막대에서 그 배치를 저장해 한 번에 실행합니다.</p></article>
+        <article class="feat"><div class="mini m-dock" aria-hidden="true"><i></i><div class="dk"><b></b><b></b><b></b><b></b></div><div class="ptr"></div></div>
+          <h3>스트립 독</h3><p>화면 아래 Dock 자리에 포인터를 올리면 열 목록이 나타납니다. 아이콘을 눌러 그 열로 가고, 끌어서 순서를 바꿉니다.</p></article>
+        <article class="feat"><div class="mini m-tool" aria-hidden="true"><i class="w"></i><div class="panel"><b></b><b></b><b></b><b></b></div><div class="ptr"></div></div>
+          <h3>도구 모음</h3><p>포인터를 화면 왼쪽 끝에 대면 클립보드 기록, 파일 선반, 최근 다운로드, 오늘 일정과 미리알림이 열립니다.</p></article>
+      </div>
+    </section>
 
-  <h2>0.2.0에서 달라진 점</h2>
-  <p class="date">2026년 11월 27일</p>
-  <div class="notes">
+    <section aria-labelledby="install">
+      <div class="sec-head"><h2 id="install">설치</h2><p>설치한 뒤에는 Glide가 새 버전을 알려 주고 앱 안에서 업데이트합니다.</p></div>
+      <ol class="steps">
+        <li class="step"><b>1</b><h3>Applications로 끌기</h3><p>내려받은 DMG를 열고 Glide를 Applications 폴더로 끕니다. 이전 버전을 쓰고 있다면 먼저 종료합니다.</p></li>
+        <li class="step"><b>2</b><h3>Glide 열기</h3><p>Applications 폴더에서 Glide를 엽니다. 메뉴 막대에 레일 마크가 나타납니다.</p></li>
+        <li class="step"><b>3</b><h3>권한 허용</h3><p>시스템 설정 › 개인정보 보호 및 보안에서 Glide를 켭니다.</p>
+          <ul class="perm"><li>기기 제어 및 데이터 접근<em>필수 · 창 이동</em></li><li>입력 모니터링<em>스와이프</em></li><li>화면 및 시스템 오디오 녹음<em>매끄러운 전환</em></li></ul></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="notes" class="release">
+      <div class="ver"><h2 id="notes"><strong>0.2.0</strong>달라진 점</h2><span>2026년 11월 27일</span></div>
+      <div>
+        <div class="notes">
     <h2>새 기능</h2>
     <ul>
       <li><strong>앱별 너비 기억</strong> — 창 너비를 바꾸면 그 앱의 다음 창이 같은 너비로 열립니다. 설정 › 앱 규칙에서 기억한 너비를 보고 지울 수 있습니다.</li>
@@ -98,9 +304,106 @@
       <li>탭 열에 새 창이 들어올 때 깜빡이지 않고 한 번에 미끄러져 들어갑니다.</li>
       <li>탭을 바꿀 때 화면이 덮였다 걷히지 않습니다.</li>
     </ul>
-  </div>
+        </div>
+        <p class="upgrade">0.1.0을 쓰고 있다면 이번 한 번만 여기서 받아 Applications의 Glide를 바꿔 주세요. 권한은 그대로 유지되고, 다음 버전부터는 앱 안에서 설치합니다.</p>
+      </div>
+    </section>
+  </main>
 
-  <footer>이전 버전은 <a href="https://github.com/Nedian0Brien/Glide-releases/releases">릴리스 목록</a>에 있습니다.</footer>
-</main>
+  <footer><span>Glide · macOS 창 관리자</span><a href="https://github.com/Nedian0Brien/Glide-releases/releases">이전 버전</a></footer>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : darkQuery.matches;
+
+  /* 테마 버튼: 시스템 → 라이트 → 다크 */
+  const btn = document.getElementById('theme');
+  const NAMES = { system: '시스템', light: '라이트', dark: '다크' };
+  const demoEl = document.getElementById('demo');
+  function applyTheme(mode) {
+    if (mode === 'system') delete root.dataset.theme; else root.dataset.theme = mode;
+    btn.dataset.mode = mode; btn.querySelector('span').textContent = NAMES[mode];
+    btn.setAttribute('aria-label', '테마: ' + (mode === 'system' ? '시스템 설정' : NAMES[mode]) + '. 눌러서 바꾸기');
+    demoEl.classList.toggle('dark', isDark());
+  }
+  btn.addEventListener('click', () => {
+    const next = { system: 'light', light: 'dark', dark: 'system' }[btn.dataset.mode];
+    try { next === 'system' ? localStorage.removeItem('glide-theme') : localStorage.setItem('glide-theme', next); } catch (e) {}
+    applyTheme(next);
+  });
+  darkQuery.addEventListener('change', () => demoEl.classList.toggle('dark', isDark()));
+  applyTheme(root.dataset.theme || 'system');
+
+  /* 띠 데모: 1280×720 논리 화면을 폭에 맞춰 줄인다 */
+  const ICON = {
+    notes: '<svg viewBox="0 0 26 26"><rect width="26" height="26" rx="6" fill="#f3d36b"/><path d="M6 9h14M6 13h14M6 17h9" stroke="#7a5a12" stroke-width="2" stroke-linecap="round"/></svg>',
+    safari: '<svg viewBox="0 0 26 26"><rect width="26" height="26" rx="6" fill="#4d7fd6"/><circle cx="13" cy="13" r="8" fill="none" stroke="#fff" stroke-width="1.6"/><path d="m16.5 9.5-2.2 4.8-4.8 2.2 2.2-4.8z" fill="#fff"/></svg>',
+    chat: '<svg viewBox="0 0 26 26"><rect width="26" height="26" rx="6" fill="#f2d84a"/><path d="M13 7c-4 0-7 2.4-7 5.3 0 1.9 1.3 3.5 3.2 4.4l-.7 2.6 3-2c.5.1 1 .1 1.5.1 4 0 7-2.4 7-5.3S17 7 13 7z" fill="#3a2a1a"/></svg>',
+    code: '<svg viewBox="0 0 26 26"><rect width="26" height="26" rx="6" fill="#3b5bb5"/><path d="M10 9l-4 4 4 4M16 9l4 4-4 4M14.5 7.5l-3 11" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cal: '<svg viewBox="0 0 26 26"><rect x=".5" y=".5" width="25" height="25" rx="5.5" fill="#fff" stroke="#d9dce3"/><path d="M6 .5h14a5.5 5.5 0 0 1 5.5 5.5v1.5H.5V6A5.5 5.5 0 0 1 6 .5z" fill="#d9534f"/><text x="13" y="20.5" font-size="11" font-weight="600" text-anchor="middle" fill="#16181d" font-family="-apple-system,sans-serif">29</text></svg>',
+  };
+  const APPS = [
+    { icon: 'notes', name: '메모', w: 470, title: '메모', body: '<div class="memo"><ul><li class="on">이번 주<small>오전 9:12</small></li><li>읽을 글<small>어제</small></li><li>장보기<small>11월 26일</small></li><li>여행 준비<small>11월 24일</small></li></ul><article><h5>이번 주</h5><label class="done">디자인 리뷰 자료</label><label class="done">발표 연습</label><label>보고서 마무리</label><label>주간 회의 메모 정리</label><div class="bar" style="width:70%;margin-top:8px"></div><div class="bar" style="width:52%"></div></article></div>' },
+    { icon: 'safari', name: 'Safari', w: 620, url: 'developer.apple.com', body: '<div class="web"><div class="bar" style="width:22%;height:10px"></div><h4>Accessibility</h4><div class="bar" style="width:88%"></div><div class="bar" style="width:76%"></div><div class="pic"></div><div class="bar" style="width:92%"></div><div class="bar" style="width:64%"></div></div>' },
+    { icon: 'chat', name: '메신저', w: 410, title: '디자인 팀', tabs: ['디자인 팀', '지우'], body: '<div class="chat"><div class="msg"><small>지우</small>시안 올렸어요</div><div class="msg"><small>지우</small>오른쪽 열에 띄워 둘게요</div><div class="msg me">스와이프 한 번이면 바로 보이네요</div><div class="msg me">확인하고 말씀드릴게요</div><div class="msg"><small>민지</small>오늘 안에 정해요</div></div>' },
+    { icon: 'code', name: 'Xcode', w: 700, title: 'Strip.swift', body: '<div class="ide"><nav><span>App</span><span>  Strip.swift</span><span class="on">  Column.swift</span><span>  Layout.swift</span><span>  Viewport.swift</span><span>Tests</span><span>  StripTests.swift</span></nav><pre><span class="c">// 띠를 열 단위로 옮긴다.</span>\n<span class="k">struct</span> <span class="t">Strip</span> {\n    <span class="k">var</span> columns: [<span class="t">Column</span>]\n    <span class="k">var</span> focus: <span class="t">Int</span>\n\n    <span class="k">mutating func</span> swipe(<span class="k">_</span> dx: <span class="t">CGFloat</span>) {\n        <span class="k">let</span> step = dx &lt; <span class="s">0</span> ? <span class="s">1</span> : -<span class="s">1</span>\n        focus = (focus + step)\n            .clamped(to: columns.indices)\n    }\n}</pre></div>' },
+    { icon: 'cal', name: '캘린더', w: 560, title: '11월 29일 일요일', body: '<div class="cal">' + ['오전 9', '10', '11', '정오', '오후 1', '2', '3', '4'].map(t => '<em>' + t + '</em><span></span>').join('') + '<div class="ev" style="top:14%;height:15%">디자인 리뷰</div><div class="ev b" style="top:40%;height:10%">점심</div><div class="ev c" style="top:63%;height:20%">다음 분기 계획</div></div>' },
+  ];
+  const MARK = '<svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1.5" y="4" width="2.5" height="10" rx="1.25"/><rect x="6" y="1.5" width="6" height="15" rx="2"/><rect x="14" y="4" width="2.5" height="10" rx="1.25"/></svg>';
+  const stage = document.createElement('div'); stage.className = 'stage'; stage.setAttribute('aria-hidden', 'true');
+  stage.innerHTML = '<div class="wall"></div><div class="mbar"><span class="app"></span><span>파일</span><span>편집</span><span>보기</span><span class="sp"></span>' + MARK + '<span>일 오후 3:42</span></div><div class="rail">'
+    + APPS.map(a => '<div class="col" style="width:' + a.w + 'px">' + (a.tabs ? '<div class="tabs">' + a.tabs.map((t, i) => '<span class="' + (i ? '' : 'on') + '">' + t + '</span>').join('') + '</div>' : '')
+      + '<div class="win"><div class="wbar"><i></i><i></i><i></i>' + (a.url ? '<div class="url">' + a.url + '</div>' : a.title) + '</div><div class="wbody">' + a.body + '</div></div></div>').join('')
+    + '</div><div class="sdock">' + APPS.map(a => '<div>' + ICON[a.icon] + '</div>').join('') + '</div><div class="gest"><i></i><i></i><i></i><i></i></div>';
+  demoEl.appendChild(stage);
+  const rail = stage.querySelector('.rail'), appName = stage.querySelector('.app'), gest = stage.querySelector('.gest');
+  const cols = [...rail.children], dockIcons = [...stage.querySelectorAll('.sdock > div')];
+  const dots = APPS.map((a, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', a.name + ' 열로'); b.addEventListener('click', () => { hold(); go(i, false); }); document.getElementById('dots').appendChild(b); return b; });
+  const offsets = []; APPS.reduce((x, a) => { offsets.push(x); return x + a.w + 16; }, 0);
+  let idx = 2, scale = 1, dir = 1, drag = null, pauseUntil = 0;
+  const target = i => 640 - (offsets[i] + APPS[i].w / 2);
+  const place = (extra = 0) => { rail.style.transform = 'translateX(' + (target(idx) + extra) + 'px)'; };
+  function go(i, showGesture = true) {
+    i = Math.max(0, Math.min(APPS.length - 1, i));
+    if (i === idx) { place(); return; }
+    if (showGesture && !reduce) { gest.className = 'gest show ' + (i > idx ? 'l' : 'r'); clearTimeout(gest.t); gest.t = setTimeout(() => gest.classList.remove('show'), 800); }
+    idx = i; sync();
+  }
+  function sync() {
+    place(); appName.textContent = APPS[idx].name;
+    cols.forEach((c, i) => { c.style.opacity = Math.abs(i - idx) > 1 ? .55 : 1; });
+    dockIcons.forEach((d, i) => d.classList.toggle('on', i === idx));
+    dots.forEach((d, i) => { d.classList.toggle('on', i === idx); d.setAttribute('aria-current', String(i === idx)); });
+  }
+  const hold = () => { pauseUntil = Date.now() + 9000; };
+  new ResizeObserver(() => { scale = demoEl.clientWidth / 1280; stage.style.transform = 'scale(' + scale + ')'; }).observe(demoEl);
+  let acc = 0, lock = 0;
+  demoEl.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault(); hold();
+    if (Date.now() < lock) return;
+    acc += e.deltaX;
+    if (Math.abs(acc) > 50) { go(idx + (acc > 0 ? 1 : -1), false); acc = 0; lock = Date.now() + 520; }
+  }, { passive: false });
+  demoEl.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX }; demoEl.setPointerCapture(e.pointerId); demoEl.classList.add('dragging'); hold(); });
+  demoEl.addEventListener('pointermove', e => { if (drag) place((e.clientX - drag.x) / scale * .9); });
+  const end = e => { if (!drag) return; const dx = (e.clientX - drag.x) / scale; drag = null; demoEl.classList.remove('dragging'); if (Math.abs(dx) > 60) go(idx + (dx < 0 ? 1 : -1), false); else place(); };
+  demoEl.addEventListener('pointerup', end); demoEl.addEventListener('pointercancel', end);
+  demoEl.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault(); hold(); go(idx + (e.key === 'ArrowRight' ? 1 : -1), false);
+  });
+  sync();
+  if (!reduce) setInterval(() => {
+    if (Date.now() < pauseUntil || drag || document.hidden) return;
+    if (idx + dir < 0 || idx + dir >= APPS.length) dir = -dir;
+    go(idx + dir);
+  }, 2800);
+})();
+</script>
 </body>
 </html>
