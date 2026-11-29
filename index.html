@@ -171,10 +171,12 @@ a { color: inherit; text-decoration: none; }
 .screen-shadow { box-shadow: 0 0 0 1px var(--line), 0 50px 120px -20px rgba(0,0,0,.45); }
 
 /* ───────── A: Raycast 결 ───────── */
-.a-hero { position: relative; text-align: center; padding-top: 40px; overflow: hidden; }
-.panes { position: relative; height: 440px; margin: 0 auto; perspective: 1400px; }
+.a-hero { position: relative; text-align: center; padding-top: 40px; overflow-x: clip; }
+.panes { position: relative; height: 760px; margin: -140px auto -180px; perspective: 1400px; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 58%, transparent 96%), linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 58%, transparent 96%), linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%); mask-composite: intersect; }
 .panes-in { position: absolute; inset: 0; transform: rotateX(14deg) translateY(-10px); transform-style: preserve-3d; }
-.pane { position: absolute; left: 50%; top: 40px; width: 190px; height: 300px; margin-left: -95px; border-radius: 26px; background: linear-gradient(180deg, color-mix(in oklab, var(--fg) 9%, transparent), color-mix(in oklab, var(--fg) 3%, transparent)); border: 1px solid color-mix(in oklab, var(--fg) 12%, transparent); -webkit-box-reflect: below 14px linear-gradient(transparent 55%, rgba(0,0,0,.22)); will-change: transform, opacity; }
+.pane { position: absolute; left: 50%; top: 180px; width: 190px; height: 300px; margin-left: -95px; border-radius: 26px; background: linear-gradient(180deg, color-mix(in oklab, var(--fg) 9%, transparent), color-mix(in oklab, var(--fg) 3%, transparent)); border: 1px solid color-mix(in oklab, var(--fg) 12%, transparent); -webkit-box-reflect: below 14px linear-gradient(transparent 55%, rgba(0,0,0,.22)); will-change: transform, opacity; }
 .pane .glow { position: absolute; inset: -1px; border-radius: inherit; background: linear-gradient(170deg, #b4c2ff 0%, #6f86ff 38%, #3550e6 100%); box-shadow: 0 0 80px 10px rgba(80,104,255,.55), 0 0 220px 40px rgba(53,80,230,.35), inset 0 1px 0 rgba(255,255,255,.6); opacity: 0; }
 .a-title { position: relative; margin: -170px 0 0; font-size: clamp(44px, 7vw, 84px); line-height: 1.02; letter-spacing: -.045em; font-weight: 700; text-wrap: balance; }
 .a-sub { position: relative; margin: 14px 0 0; color: var(--muted); font-size: 18px; }
@@ -198,6 +200,7 @@ a { color: inherit; text-decoration: none; }
 .a-install .lab b { color: var(--fg); font: 600 14px var(--sys); margin-left: 8px; }
 .inst { height: 150px; border-radius: 14px; background: var(--bg2); position: relative; overflow: hidden; display: grid; place-items: center; }
 .a-notes { padding-block: 150px 140px; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px 64px; }
+.sec-h { grid-column: 1 / -1; margin: 0 0 12px; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.15; letter-spacing: -.03em; font-weight: 650; }
 .a-notes .v { font: 500 44px var(--mono); letter-spacing: -.03em; }
 .a-notes .v small { display: block; font: 12px var(--mono); color: var(--faint); letter-spacing: 0; margin-top: 8px; }
 .rn h2 { font: 12px var(--mono); color: var(--faint); margin: 0 0 14px; font-weight: 400; letter-spacing: .02em; }
@@ -228,13 +231,13 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
 
 @media (max-width: 860px) {
   .a-install, .a-notes { grid-template-columns: 1fr; }
-  .panes { height: 360px; } .a-title { margin-top: -130px; }
+  .panes { height: 680px; } .a-title { margin-top: -130px; }
   .a-show { padding-top: 96px; } .a-install-sec, .a-notes { padding-top: 96px; }
 }
 @media (max-width: 520px) {
   .nav .ghost { display: none; }
   .a-switch button { width: 46px; height: 46px; }
-  .panes { height: 300px; } .pane { width: 120px; height: 200px; margin-left: -60px; border-radius: 18px; } .a-title { margin-top: -100px; }
+  .panes { height: 620px; } .pane { width: 120px; height: 200px; margin-left: -60px; border-radius: 18px; } .a-title { margin-top: -100px; }
 }
 </style>
 </head>
@@ -247,7 +250,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
 </svg>
 <div class="wrap nav">
     <svg class="logo" viewBox="0 0 280 86" role="img" aria-label="Glide"><use href="#lockup"/></svg>
-    <div class="nav-r"><a class="ghost" href="#notes">변경 사항</a><button class="theme" type="button" aria-label="테마 바꾸기"></button></div>
+    <div class="nav-r"><a class="ghost" href="#notes">패치노트</a><button class="theme" type="button" aria-label="테마 바꾸기"></button></div>
   </div>
   <header class="a-hero">
     <div class="panes" aria-hidden="true"><div class="panes-in" data-panes></div></div>
@@ -269,7 +272,8 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
       <div><span class="lab">03<b>권한 허용</b></span><div class="inst"><div class="perm"><div><i class="gi"></i><span>기기 제어</span><span class="sp"></span><i class="tg"></i></div><div><i class="gi"></i><span>입력 모니터링</span><span class="sp"></span><i class="tg"></i></div><div><i class="gi"></i><span>화면 녹음</span><span class="sp"></span><i class="tg"></i></div></div></div></div>
     </div>
   </section>
-  <section class="wrap a-notes" id="notes">
+  <section class="wrap a-notes" id="notes" aria-labelledby="notes-h">
+    <h2 class="sec-h" id="notes-h">패치노트</h2>
     <div class="v">0.2.0<small>2026년 11월 27일</small></div>
     <div class="rn">
     <h2>새 기능</h2>
