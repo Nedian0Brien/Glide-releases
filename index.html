@@ -173,6 +173,33 @@ a { color: inherit; text-decoration: none; }
 .ptr.show { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .s-rail, .thumb, .tools, .ptr, .tabs .act { transition: none !important; } }
 
+/* Slide Over: 오른쪽 끝 선택기(모서리 16, 칸 72×66) → 오른쪽 12pt 안쪽 576×680 창과 40pt 도구 막대(NativeSlideOverLayout.swift) */
+.picker { position: absolute; right: 8px; top: 158px; width: 248px; height: 544px; z-index: 8; border-radius: 16px; background: color-mix(in oklab, var(--w-bg) 84%, transparent); border: .5px solid var(--glass-line); backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8); box-shadow: 0 20px 60px rgba(8,12,30,.3); padding: 14px 10px; display: flex; flex-direction: column; gap: 10px; opacity: 0; transform: translateX(16px); visibility: hidden; transition: opacity .2s, transform .3s cubic-bezier(.2,.9,.25,1), visibility 0s .3s; }
+.picker.show { opacity: 1; transform: none; visibility: visible; transition: opacity .2s, transform .3s cubic-bezier(.2,.9,.25,1); }
+.picker b { font-size: 16px; font-weight: 600; padding: 0 4px; }
+.picker .srch { height: 30px; border-radius: 9px; background: color-mix(in oklab, var(--w-fg) 7%, transparent); display: flex; align-items: center; gap: 6px; padding: 0 10px; color: var(--w-muted); font-size: 13px; }
+.picker .srch svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.picker .grid { display: grid; grid-template-columns: repeat(3, 72px); grid-auto-rows: 66px; gap: 0 4px; }
+.picker .tile-a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 10px; font-size: 11px; transition: background .12s; }
+.picker .tile-a svg { width: 40px; height: 40px; display: block; }
+.picker .tile-a.hover { background: color-mix(in oklab, var(--w-fg) 8%, transparent); }
+.so-win { position: absolute; left: 852px; top: 124px; width: 576px; height: 680px; z-index: 8; display: flex; transform-origin: 85% 25%; opacity: 0; transform: scale(.35); visibility: hidden; transition: opacity .25s, transform .45s cubic-bezier(.2,.9,.25,1), visibility 0s .45s; }
+.so-win.show { opacity: 1; transform: none; visibility: visible; transition: opacity .25s, transform .45s cubic-bezier(.2,.9,.25,1); }
+.so-win.away { opacity: 1; transform: translateX(600px); visibility: visible; transition: transform .45s cubic-bezier(.4,0,.2,1); }
+.so-win .win { box-shadow: 0 0 0 .5px rgba(0,0,0,.22), 0 24px 70px rgba(8,12,30,.35); }
+.so-bar { position: absolute; left: 1100px; top: 78px; width: 328px; height: 40px; z-index: 8; border-radius: 16px; background: var(--glass); border: .5px solid var(--glass-line); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 8px 24px rgba(8,12,30,.2); display: flex; align-items: center; gap: 4px; padding: 0 6px 0 10px; color: var(--glass-ink); opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+.so-bar.show { opacity: 1; visibility: visible; transition: opacity .2s .15s; }
+.so-bar .ai { width: 22px; height: 22px; margin-right: 4px; } .so-bar .ai svg { width: 22px; height: 22px; display: block; }
+.so-bar .nm { font-size: 13px; font-weight: 600; flex: 1; }
+.so-bar i { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; transition: background .12s; } .so-bar i.hover { background: color-mix(in oklab, var(--glass-ink) 10%, transparent); }
+.so-bar svg.sbi { width: 14px; height: 14px; }
+.so-bar .dv { width: 1px; height: 16px; background: color-mix(in oklab, var(--glass-ink) 18%, transparent); margin: 0 4px; }
+.rem { flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.rem h3 { margin: 0 0 10px; font-size: 26px; color: #e5484d; letter-spacing: -.01em; }
+.rem .it { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--w-line); }
+.rem .it::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--w-muted); flex: 0 0 auto; }
+.rem .it small { margin-left: auto; color: var(--w-muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .picker, .so-win, .so-bar { transition: none !important; } }
 /* 화면 틀: 폭에 맞춰 줄이고 넘치는 쪽은 자른다 */
 .frame { position: relative; overflow: hidden; border-radius: 16px; }
 .frame .scn { box-shadow: none; }
@@ -324,6 +351,17 @@ const AICON = {
   xcode: '<svg viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="#1c2a5c"/><path d="M11 12l-5 5 5 5M23 12l5 5-5 5M19 9l-4 16" stroke="#7fb2ff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   cal: '<svg viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="#fff"/><text x="17" y="11" font-size="7" font-weight="700" text-anchor="middle" fill="#e5484d" font-family="-apple-system,sans-serif">일</text><text x="17" y="27" font-size="15" font-weight="300" text-anchor="middle" fill="#1b1d22" font-family="-apple-system,sans-serif">29</text></svg>',
 };
+const PICK = [
+  ['미리알림', '<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#fff"/><circle cx="11" cy="13" r="3" fill="#3a8ef6"/><circle cx="11" cy="21" r="3" fill="#e5484d"/><circle cx="11" cy="29" r="3" fill="#f5a623"/><path d="M17 13h14M17 21h14M17 29h14" stroke="#d7d9de" stroke-width="2"/></svg>'],
+  ['계산기', '<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#2b2d33"/><g fill="#5b5e66"><circle cx="12" cy="15" r="3.4"/><circle cx="20" cy="15" r="3.4"/><circle cx="12" cy="23" r="3.4"/><circle cx="20" cy="23" r="3.4"/><circle cx="12" cy="31" r="3.4"/><circle cx="20" cy="31" r="3.4"/></g><g fill="#f5a623"><circle cx="28" cy="15" r="3.4"/><circle cx="28" cy="23" r="3.4"/><circle cx="28" cy="31" r="3.4"/></g></svg>'],
+  ['지도', '<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#8fd18a"/><path d="M0 26 40 14v8L0 34z" fill="#f7d774"/><path d="M14 0h6v40h-6z" fill="#fff" opacity=".8"/><circle cx="27" cy="16" r="4" fill="#e5484d"/></svg>'],
+  ['음악', '<svg viewBox="0 0 40 40"><defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5f7a"/><stop offset="1" stop-color="#f2344a"/></linearGradient></defs><rect width="40" height="40" rx="9" fill="url(#gm)"/><path d="M16 27V13l12-3v14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="13.5" cy="27.5" r="3" fill="#fff"/><circle cx="25.5" cy="24.5" r="3" fill="#fff"/></svg>'],
+  ['날씨', '<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#4a90e2"/><circle cx="16" cy="16" r="6" fill="#ffd34d"/><path d="M14 30h14a5 5 0 0 0 0-10 7 7 0 0 0-13 2 4 4 0 0 0-1 8z" fill="#fff"/></svg>'],
+  ['사진', '<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#fff"/><g opacity=".85"><ellipse cx="20" cy="12" rx="4" ry="7" fill="#f5a623"/><ellipse cx="20" cy="28" rx="4" ry="7" fill="#3a8ef6"/><ellipse cx="12" cy="20" rx="7" ry="4" fill="#34c759"/><ellipse cx="28" cy="20" rx="7" ry="4" fill="#e5484d"/></g></svg>'],
+  ['시계', '<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#1b1d22"/><circle cx="20" cy="20" r="12" fill="#fff"/><path d="M20 12v8l5 3" stroke="#1b1d22" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'],
+  ['메모', '<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#fff"/><path d="M9 0h22a9 9 0 0 1 9 9v4H0V9a9 9 0 0 1 9-9z" fill="#f5c94a"/><path d="M8 20h24M8 26h24M8 32h15" stroke="#d7d9de" stroke-width="2"/></svg>'],
+  ['설정', '<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#8e9199"/><circle cx="20" cy="20" r="9" fill="none" stroke="#e8e9ec" stroke-width="3" stroke-dasharray="3 2.4"/><circle cx="20" cy="20" r="4.5" fill="#e8e9ec"/></svg>'],
+];
 const L = '<div class="lights"><i></i><i></i><i></i></div>';
 const I = {
   side: '<svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 2.5v11"/></svg>',
@@ -388,10 +426,14 @@ function buildScene(host) {
         <div class="row"><span class="th" style="background:color-mix(in oklab,var(--glass-ink) 9%,transparent)">${svg16('<path d="M6.5 9.5 9.5 6.5M7 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M9 11.5l-1 1A2.5 2.5 0 0 1 4.5 9l1-1"/>')}</span><div class="tx"><div>developer.apple.com/design</div><small>24분 전 · 링크</small></div></div>
         <div class="row"><span class="th" style="background:color-mix(in oklab,var(--glass-ink) 9%,transparent);font:600 13px var(--sys)">가</span><div class="tx"><div>주간 회의록 초안</div><small>1시간 전 · 텍스트</small></div></div>
       </div></div></div>
+    <div class="picker"><b>Slide Over</b><div class="srch">${svg16('<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/>')}앱 검색</div><div class="grid">${PICK.map(p => `<div class="tile-a">${p[1]}<span>${p[0]}</span></div>`).join('')}</div></div>
+    <div class="so-bar"><span class="ai">${PICK[0][1]}</span><span class="nm">미리알림</span><i>${svg16('<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>').replace('<svg', '<svg class="sbi"')}</i><i>${svg16('<path d="M8 2v6M5.5 8h5L9.5 6V3.5h-3V6zM8 8v6"/>').replace('<svg', '<svg class="sbi"')}</i><i data-hide>${svg16('<path d="m6 3 5 5-5 5"/>').replace('<svg', '<svg class="sbi"')}</i><span class="dv"></span><i>${svg16('<path d="M6 4 3 7l3 3M3 7h7a3.5 3.5 0 0 1 0 7H8"/>').replace('<svg', '<svg class="sbi"')}</i></div>
+    <div class="so-win"><div class="win"><div class="tbar">${L}<span class="sp"></span>${I.edit}</div><div class="wb"><div class="rem"><h3>오늘</h3><div class="it">택배 찾기<small>오후 6:00</small></div><div class="it">발표 자료 출력<small>오후 1:00</small></div><div class="it">우유 사기</div><div class="it">운동 30분</div><div class="it">항공권 확인<small>내일</small></div></div></div></div></div>
     <div class="dock"></div>${PTR}`;
   host.appendChild(s);
   const rail = s.querySelector('.s-rail'), handles = s.querySelector('[data-handles]'), dock = s.querySelector('.dock'), tools = s.querySelector('.tools'), ptr = s.querySelector('.ptr');
   const appName = s.querySelector('.s-menu b'), tabSpans = [...s.querySelectorAll('.tabs span')], act = s.querySelector('.tabs .act');
+  const picker = s.querySelector('.picker'), soWin = s.querySelector('.so-win'), soBar = s.querySelector('.so-bar'), soHide = s.querySelector('[data-hide]'), pTiles = [...s.querySelectorAll('.tile-a')];
   const thread = s.querySelector('.thread'), tt = s.querySelector('[data-tt]'), ts = s.querySelector('[data-ts]'), rows = [...s.querySelectorAll('.row')];
   let o = 0, groups = COLS.map((_, i) => [i]), fg = 0, moveTimer, dockTimer, timers = [];
   const later = (f, ms) => timers.push(setTimeout(f, ms));
@@ -420,9 +462,10 @@ function buildScene(host) {
   function showDock(holdMs) { clearTimeout(dockTimer); dock.classList.add('show'); if (holdMs) dockTimer = setTimeout(() => dock.classList.remove('show'), holdMs); }
   function hideDock() { clearTimeout(dockTimer); dock.classList.remove('show'); }
   function swipeTo(newO) { const g = groups.findIndex(g => Math.min(MAXO, Math.max(0, X[g[0]] - GAP)) === newO); if (g >= 0) fg = g; showDock(); place(newO); dockTimer = setTimeout(() => dock.classList.remove('show'), 650 + 1500); }
-  function setTab(k) { act.style.transform = `translateX(${k * 100}%)`; tabSpans.forEach((e, i) => e.classList.toggle('on', i === k)); thread.style.opacity = 0; setTimeout(() => { thread.innerHTML = THREADS[k][2]; tt.textContent = THREADS[k][0]; ts.textContent = THREADS[k][1]; thread.style.opacity = 1; }, 150); }
+  let curTab = 0;
+  function setTab(k) { if (k === curTab) return; curTab = k; act.style.transform = `translateX(${k * 100}%)`; tabSpans.forEach((e, i) => e.classList.toggle('on', i === k)); thread.style.opacity = 0; setTimeout(() => { thread.innerHTML = THREADS[k][2]; tt.textContent = THREADS[k][0]; ts.textContent = THREADS[k][1]; thread.style.opacity = 1; }, 150); }
   function pointer(x, y, show = true) { ptr.style.transform = `translate(${x}px, ${y}px)`; ptr.classList.toggle('show', show); }
-  function reset(o0, f0) { timers.forEach(clearTimeout); timers = []; groups = COLS.map((_, i) => [i]); fg = f0; hideDock(); tools.classList.remove('show'); rows.forEach(r => r.classList.remove('hover')); pointer(700, 500, false); setTab(0); place(o0); }
+  function reset(o0, f0) { timers.forEach(clearTimeout); timers = []; groups = COLS.map((_, i) => [i]); fg = f0; hideDock(); tools.classList.remove('show'); rows.forEach(r => r.classList.remove('hover')); picker.classList.remove('show'); soWin.className = 'so-win'; soBar.classList.remove('show'); soHide.classList.remove('hover'); pTiles.forEach(t => t.classList.remove('hover')); pointer(700, 500, false); setTab(0); place(o0); }
   function state(name) {
     if (name === 'swipe') {
       reset(477, 1); const seq = [1193, 1670, 1193, 477, 0, 477]; let k = 0;
@@ -453,6 +496,23 @@ function buildScene(host) {
         later(run, 6600);
       }; run();
     }
+    if (name === 'slide') {
+      reset(477, 1);
+      const run = () => {
+        soWin.className = 'so-win'; soBar.classList.remove('show'); soHide.classList.remove('hover'); appName.textContent = COLS[groups[fg][0]].app;
+        pointer(760, 430);
+        later(() => pointer(1437, 430), 300);
+        later(() => picker.classList.add('show'), 1250);
+        later(() => pointer(1222, 270), 1800);
+        later(() => pTiles[0].classList.add('hover'), 2550);
+        later(() => { picker.classList.remove('show'); pTiles[0].classList.remove('hover'); soWin.classList.add('show'); soBar.classList.add('show'); appName.textContent = '미리알림'; }, 2850);
+        later(() => pointer(1364, 92), 4300);
+        later(() => soHide.classList.add('hover'), 5050);
+        later(() => { soHide.classList.remove('hover'); soWin.className = 'so-win away'; soBar.classList.remove('show'); appName.textContent = COLS[groups[fg][0]].app; }, 5350);
+        later(() => pointer(900, 470), 5800);
+        later(run, 7000);
+      }; run();
+    }
     if (name === 'tools') {
       reset(477, 1);
       const run = () => {
@@ -477,9 +537,10 @@ const STATES = [
   { id: 'tabs', b: '탭.', g: '창 많은 앱은 한 열에.', icon: '<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="8" width="16" height="11" rx="2"/><rect x="4" y="3" width="14" height="3.5" rx="1.75"/></svg>' },
   { id: 'group', b: '앱 묶음.', g: '⌃⌥G로 옆 열을 붙여 함께.', icon: '<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="4" width="8" height="14" rx="1.5"/><rect x="12" y="4" width="8" height="14" rx="1.5"/><path d="M11 9v4" stroke-linecap="round"/></svg>' },
   { id: 'dock', b: '스트립 독.', g: '화면 아래에 열 목록.', icon: '<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="13" width="16" height="6" rx="2"/><path d="M7 16h0M11 16h0M15 16h0" stroke-width="2.4" stroke-linecap="round"/><path d="M8 9l3-3 3 3" stroke-linecap="round"/></svg>' },
+  { id: 'slide', b: 'Slide Over.', g: '오른쪽 끝에서 앱 하나를 띄워 두기.', icon: '<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="4" width="12" height="14" rx="2"/><rect x="12" y="6" width="8" height="12" rx="2" fill="var(--card)"/><path d="M17 11h-2.5M15.5 9.5 14 11l1.5 1.5" stroke-linecap="round"/></svg>' },
   { id: 'tools', b: '도구 모음.', g: '왼쪽 끝에 클립보드와 위젯.', icon: '<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="3" width="8" height="16" rx="2"/><path d="M4.5 7h3M4.5 10h3M4.5 13h3" stroke-linecap="round"/><path d="M14 11h6M17 8l3 3-3 3" stroke-linecap="round"/></svg>' },
 ];
-const DUR = 6600;
+const DUR = 7000;
 document.querySelectorAll('[data-scene]').forEach(host => {
   const sc = buildScene(host);
   const bar = host.parentElement.querySelector('[data-switch]'), line = host.parentElement.querySelector('[data-line]');
