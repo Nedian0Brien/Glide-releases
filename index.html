@@ -923,10 +923,12 @@ const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
 const EASE = 'cubic-bezier(.2,.8,.2,1)', EASE_IN = 'cubic-bezier(.4,0,1,1)', SPRING = 'cubic-bezier(.3,1.5,.5,1)';
 const T = { fast: 160, base: 240, slow: 340 };
 const smooth = () => (REDUCE.matches ? 'auto' : 'smooth');
-// 키프레임이 하나면 그 값에서 지금의 CSS 값으로 돌아온다.
+// 키프레임을 하나만 주면 그 값을 출발점(offset 0)으로 삼아 지금의 CSS 값으로 돌아온다.
+// offset을 적지 않으면 브라우저는 하나뿐인 키프레임을 도착점으로 써서 거꾸로 움직인 뒤 끝에서 튄다.
 function play(node, frames, opt = {}) {
   if (!node || REDUCE.matches || !node.animate) return Promise.resolve();
-  return node.animate(frames, { duration: T.base, easing: EASE, ...opt }).finished.catch(() => {});
+  const kf = frames.length === 1 ? [{ ...frames[0], offset: 0 }] : frames;
+  return node.animate(kf, { duration: T.base, easing: EASE, ...opt }).finished.catch(() => {});
 }
 // 높이를 바꾸며 열고 닫는다. 아래 내용은 함께 밀려난다.
 function resize(node, from, to, opt = {}, extraFrom = {}, extraTo = {}) {
