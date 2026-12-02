@@ -6,6 +6,7 @@
 <title>Glide 0.3.0 다운로드</title>
 <meta name="description" content="Glide through your apps. 트랙패드로 넘기는 macOS 창 관리자">
 <link rel="alternate" type="application/rss+xml" title="Glide 업데이트" href="appcast.xml">
+<script>if (location.hostname === 'nedian0brien.github.io') location.replace('https://glide.projects.ai.kr/' + location.hash);</script>
 <script>try { const t = localStorage.getItem('glide-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
 /* 다운로드 페이지. 글은 제목 한 줄, 설명은 실제 크기의 제품 화면이 맡는다. 색은 docs/brand/README.md를 따른다. */
@@ -244,6 +245,66 @@ a { color: inherit; text-decoration: none; }
 .rn li strong { color: var(--fg); font-weight: 600; margin-right: 6px; }
 .rn li strong + * { color: inherit; }
 
+/* 버그·개선 게시판(server/feedback). 글 내용은 textContent로만 넣는다. */
+.a-board { padding-block: 0 140px; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px 64px; align-items: start; }
+.bd-side { display: flex; flex-direction: column; gap: 22px; position: sticky; top: 24px; }
+.bd-filter { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.bd-filter button { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--muted); font: 500 14px var(--sys); cursor: pointer; text-align: left; }
+.bd-filter button span { font: 12px var(--mono); color: var(--faint); }
+.bd-filter button:hover, .bd-filter button[aria-pressed="true"] { color: var(--fg); }
+.bd-filter button[aria-pressed="true"] span { color: var(--accent); }
+.bd-new { align-self: flex-start; height: 40px; padding: 0 16px; font-size: 14px; border: 0; cursor: pointer; }
+.bd-admin { display: flex; gap: 6px; } .bd-admin[hidden] { display: none; } .bd-admin input { flex: 1; min-width: 0; }
+.bd-list { border-top: 1px solid var(--line); }
+.bd-empty { padding: 28px 0; color: var(--faint); font-size: 14px; border-bottom: 1px solid var(--line); }
+.bd-item { border-bottom: 1px solid var(--line); }
+.bd-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; width: 100%; padding: 15px 0; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.bd-type { font: 11px var(--mono); letter-spacing: .04em; color: var(--faint); }
+.bd-item[data-type="bug"] .bd-type { color: #d9534f; }
+.bd-title { font-size: 15px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-row:hover .bd-title { color: var(--accent); }
+.bd-st { display: inline-flex; align-items: center; gap: 6px; font: 12px var(--sys); color: var(--muted); white-space: nowrap; }
+.bd-st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--faint); }
+.bd-st[data-s="progress"]::before { border-color: var(--accent); background: var(--accent); }
+.bd-st[data-s="done"]::before { border-color: #2fb36b; background: #2fb36b; }
+.bd-st[data-s="closed"]::before { border-style: dashed; }
+.bd-date { font: 12px var(--mono); color: var(--faint); min-width: 44px; text-align: right; }
+.bd-body { display: none; padding: 0 0 22px 66px; }
+.bd-item.open .bd-body { display: block; }
+.bd-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: color-mix(in oklab, var(--fg) 82%, transparent); font-size: 14.5px; line-height: 1.65; }
+.bd-meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font: 12px var(--mono); color: var(--faint); }
+.bd-vote { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--muted); font: 500 12.5px var(--sys); cursor: pointer; }
+.bd-vote:hover { color: var(--fg); } .bd-vote[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in oklab, var(--accent) 45%, transparent); cursor: default; }
+.bd-vote svg { width: 12px; height: 12px; }
+.bd-reply { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.bd-reply .who { display: flex; align-items: center; gap: 8px; font: 600 12.5px var(--sys); margin-bottom: 6px; }
+.bd-reply .who svg { width: 14px; height: 14px; fill: var(--accent); }
+.bd-reply .who span { font: 12px var(--mono); color: var(--faint); font-weight: 400; }
+.bd-form { display: none; flex-direction: column; gap: 12px; padding: 4px 0 28px; margin-bottom: 10px; }
+.bd-form.open { display: flex; }
+.bd-seg { display: inline-flex; align-self: flex-start; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.bd-seg button { height: 32px; padding: 0 14px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 500 13.5px var(--sys); cursor: pointer; }
+.bd-seg button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
+.fld { width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); font: 14.5px/1.5 var(--sys); }
+.fld:focus { outline: none; border-color: color-mix(in oklab, var(--accent) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 16%, transparent); }
+.fld::placeholder { color: var(--faint); }
+textarea.fld { min-height: 140px; resize: vertical; }
+.bd-grid { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 12px; }
+.bd-form[data-type="idea"] .bug-only { display: none; }
+.bd-form[data-type="idea"] .bd-grid { grid-template-columns: 1fr; }
+.bd-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.bd-actions { display: flex; align-items: center; gap: 14px; }
+.bd-actions .dl { height: 40px; font-size: 14px; border: 0; cursor: pointer; }
+.bd-actions .dl:disabled { opacity: .5; cursor: default; transform: none; }
+.bd-msg { font-size: 13px; color: var(--muted); }
+.bd-msg[data-err] { color: #d9534f; }
+.bd-link { border: 0; background: none; padding: 0; color: var(--muted); font: 500 13px var(--sys); cursor: pointer; }
+.bd-link:hover { color: var(--fg); }
+.bd-adm { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 10px; }
+.bd-adm .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bd-adm select.fld { width: auto; padding: 7px 10px; }
+.bd-adm textarea.fld { min-height: 80px; }
+
 footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(safe-area-inset-bottom, 0px)); color: var(--faint); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; }
 
 /* 설치 그림 */
@@ -265,13 +326,17 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
 .tg { width: 30px; height: 18px; border-radius: 9px; background: #34c759; position: relative; } .tg::after { content: ""; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
 
 @media (max-width: 860px) {
-  .a-install, .a-notes { grid-template-columns: 1fr; }
+  .a-install, .a-notes, .a-board { grid-template-columns: 1fr; }
+  .bd-side { position: static; } .bd-filter { flex-direction: row; gap: 18px; border-top: 0; } .bd-filter button { border-bottom: 2px solid transparent; gap: 6px; } .bd-filter button[aria-pressed="true"] { border-bottom-color: var(--fg); }
+  .bd-grid { grid-template-columns: 1fr 1fr; } .bd-grid .wide { grid-column: 1 / -1; }
   .panes { height: 680px; } .a-title { margin-top: -130px; }
   .a-show { padding-top: 96px; } .a-install-sec, .a-notes { padding-top: 96px; }
 }
 @media (max-width: 520px) {
   .nav .ghost { display: none; }
   .a-switch button { width: 46px; height: 46px; }
+  .bd-row { grid-template-columns: 40px minmax(0, 1fr) auto; } .bd-date { display: none; } .bd-body { padding-left: 0; }
+  .bd-grid { grid-template-columns: 1fr; }
   .panes { height: 620px; } .pane { width: 120px; height: 200px; margin-left: -60px; border-radius: 18px; } .a-title { margin-top: -100px; }
 }
 </style>
@@ -285,7 +350,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
 </svg>
 <div class="wrap nav">
     <svg class="logo" viewBox="0 0 280 86" role="img" aria-label="Glide"><use href="#lockup"/></svg>
-    <div class="nav-r"><a class="ghost" href="#notes">패치노트</a><button class="theme" type="button" aria-label="테마 바꾸기"></button></div>
+    <div class="nav-r"><a class="ghost" href="#notes">패치노트</a><a class="ghost" href="#board">버그 · 개선</a><button class="theme" type="button" aria-label="테마 바꾸기"></button></div>
   </div>
   <header class="a-hero">
     <div class="panes" aria-hidden="true"><div class="panes-in" data-panes></div></div>
@@ -346,6 +411,33 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
       <li>다크 모드에서 위젯 탭 카드가 패널과 구분되지 않던 문제</li>
       <li>메모를 쓰는 중 Return을 눌러도 줄이 바뀌지 않던 문제</li>
     </ul>
+    </div>
+  </section>
+  <section class="wrap a-board" id="board" aria-labelledby="board-h">
+    <h2 class="sec-h" id="board-h">버그 · 개선</h2>
+    <div class="bd-side">
+      <div class="bd-filter" data-filter>
+        <button type="button" data-f="all" aria-pressed="true">전체<span data-n="all">0</span></button>
+        <button type="button" data-f="bug" aria-pressed="false">버그<span data-n="bug">0</span></button>
+        <button type="button" data-f="idea" aria-pressed="false">개선<span data-n="idea">0</span></button>
+      </div>
+      <button class="dl bd-new" type="button" data-new>글쓰기</button>
+      <form class="bd-admin" data-admin-login hidden><input class="fld" type="password" placeholder="관리 키" autocomplete="current-password" aria-label="관리 키"><button class="bd-link" type="submit">확인</button></form>
+    </div>
+    <div class="bd-main">
+      <form class="bd-form" data-form data-type="bug" novalidate>
+        <div class="bd-seg" role="group" aria-label="종류"><button type="button" data-t="bug" aria-pressed="true">버그</button><button type="button" data-t="idea" aria-pressed="false">개선</button></div>
+        <input class="fld" name="title" maxlength="120" placeholder="한 줄 요약" aria-label="제목" required>
+        <textarea class="fld" name="body" maxlength="4000" aria-label="내용" required></textarea>
+        <div class="bd-grid">
+          <input class="fld bug-only" name="appVersion" maxlength="40" value="0.3.0" placeholder="Glide 버전" aria-label="Glide 버전">
+          <input class="fld bug-only" name="osVersion" maxlength="40" placeholder="macOS 버전 (예: 27.1)" aria-label="macOS 버전">
+          <input class="fld wide" name="contact" maxlength="200" placeholder="연락처 (선택, 공개되지 않아요)" aria-label="연락처">
+        </div>
+        <input class="bd-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="bd-actions"><button class="dl" type="submit">올리기</button><button class="bd-link" type="button" data-cancel>취소</button><span class="bd-msg" data-msg></span></div>
+      </form>
+      <div class="bd-list" data-list aria-live="polite"><div class="bd-empty">불러오는 중</div></div>
     </div>
   </section>
   <footer class="wrap"><span>0.1.0을 쓰고 있다면 이번 한 번만 여기서 받아 바꿔 주세요.</span><a href="https://github.com/Nedian0Brien/Glide-releases/releases">이전 버전 ↗</a></footer>
@@ -602,6 +694,153 @@ if (panesBox) {
   requestAnimationFrame(frame);
 }
 
+})();
+</script>
+<script>
+/* 버그·개선 게시판. API는 같은 주소의 /api/(server/feedback). 사용자 글은 textContent로만 넣는다. */
+(() => {
+const API = '/api/posts';
+const $ = (sel, el = document) => el.querySelector(sel);
+const sec = $('#board'); if (!sec) return;
+const list = $('[data-list]', sec), form = $('[data-form]', sec), msg = $('[data-msg]', sec);
+const F = form.elements; // form.title은 폼의 title 속성이라 입력칸은 elements로 찾는다.
+const LABEL = { bug: '버그', idea: '개선' };
+const STATUS = { open: '접수', progress: '진행 중', done: '완료', closed: '보류' };
+const PH = { bug: '무엇을 했을 때 어떻게 됐나요? 기대한 동작도 적어 주세요.', idea: '어떤 상황에서 무엇이 있으면 좋을까요?' };
+let posts = [], voted = new Set(), filter = 'all', openId = null;
+let adminKey = ''; try { adminKey = localStorage.getItem('glide-feedback-admin') || ''; } catch (e) {}
+
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function when(iso) { const d = new Date(iso); return `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')}`; }
+function day(iso) { const d = new Date(iso); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; }
+async function call(url, opt = {}) {
+  const headers = { 'content-type': 'application/json' };
+  if (opt.admin) headers.authorization = 'Bearer ' + adminKey;
+  const r = await fetch(url, { method: opt.method || 'GET', headers, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data.error || '요청을 처리하지 못했습니다.'), { status: r.status });
+  return data;
+}
+
+async function load() {
+  try {
+    const data = adminKey ? await call(API + '?admin=1', { admin: true }) : await call(API);
+    posts = data.posts; voted = new Set(data.voted);
+  } catch (e) {
+    if (e.status === 401) { adminKey = ''; try { localStorage.removeItem('glide-feedback-admin'); } catch (_) {} return load(); }
+    list.replaceChildren(el('div', 'bd-empty', '게시판을 불러오지 못했습니다.')); return;
+  }
+  render();
+}
+
+function render() {
+  for (const k of ['all', 'bug', 'idea']) $(`[data-n="${k}"]`, sec).textContent = posts.filter(p => k === 'all' || p.type === k).length;
+  const shown = posts.filter(p => filter === 'all' || p.type === filter);
+  if (!shown.length) { list.replaceChildren(el('div', 'bd-empty', filter === 'all' ? '아직 올라온 글이 없습니다.' : `아직 ${LABEL[filter]} 글이 없습니다.`)); return; }
+  list.replaceChildren(...shown.map(item));
+}
+
+function item(p) {
+  const li = el('div', 'bd-item' + (p.id === openId ? ' open' : ''));
+  li.dataset.type = p.type; li.dataset.id = p.id;
+  const row = el('button', 'bd-row'); row.type = 'button'; row.setAttribute('aria-expanded', p.id === openId);
+  const st = el('span', 'bd-st', STATUS[p.status] || p.status); st.dataset.s = p.status;
+  row.append(el('span', 'bd-type', p.type === 'bug' ? 'BUG' : 'IDEA'), el('span', 'bd-title', (p.hidden ? '[숨김] ' : '') + p.title), st, el('span', 'bd-date', when(p.created_at)));
+  row.addEventListener('click', () => { openId = openId === p.id ? null : p.id; render(); });
+
+  const body = el('div', 'bd-body');
+  body.append(el('p', 'bd-text', p.body));
+  const meta = el('div', 'bd-meta');
+  const vote = el('button', 'bd-vote'); vote.type = 'button';
+  const mine = voted.has(p.id);
+  vote.setAttribute('aria-pressed', mine);
+  vote.innerHTML = '<svg viewBox="0 0 12 12"><path d="M6 2 11 9H1z" fill="currentColor"/></svg>';
+  vote.append(document.createTextNode((p.type === 'bug' ? '나도 겪어요 ' : '나도 원해요 ') + p.votes));
+  vote.addEventListener('click', async () => {
+    if (voted.has(p.id)) return;
+    try { const r = await call(`${API}/${p.id}/vote`, { method: 'POST' }); p.votes = r.votes; voted.add(p.id); render(); } catch (e) {}
+  });
+  meta.append(vote, el('span', null, day(p.created_at)));
+  if (p.app_version) meta.append(el('span', null, 'Glide ' + p.app_version));
+  if (p.os_version) meta.append(el('span', null, 'macOS ' + p.os_version));
+  body.append(meta);
+
+  if (p.reply) {
+    const rep = el('div', 'bd-reply'), who = el('div', 'who');
+    who.innerHTML = '<svg viewBox="0 0 18 18"><use href="#mark"/></svg>';
+    who.append(document.createTextNode('Glide'), el('span', null, p.replied_at ? day(p.replied_at) : ''));
+    rep.append(who, el('p', 'bd-text', p.reply));
+    body.append(rep);
+  }
+  if (adminKey) body.append(adminPanel(p));
+  li.append(row, body);
+  return li;
+}
+
+function adminPanel(p) {
+  const box = el('div', 'bd-adm');
+  if (p.contact) box.append(el('div', 'bd-meta', '연락처 ' + p.contact));
+  const sel = el('select', 'fld');
+  for (const [k, v] of Object.entries(STATUS)) { const o = el('option', null, v); o.value = k; o.selected = k === p.status; sel.append(o); }
+  const reply = el('textarea', 'fld'); reply.value = p.reply; reply.placeholder = '답변';
+  const save = el('button', 'bd-link', '저장'), hide = el('button', 'bd-link', p.hidden ? '보이기' : '숨기기'), del = el('button', 'bd-link', '삭제');
+  for (const b of [save, hide, del]) b.type = 'button';
+  const note = el('span', 'bd-msg');
+  const run = async (fn) => { try { await fn(); await load(); } catch (e) { note.textContent = e.message; note.dataset.err = ''; } };
+  save.addEventListener('click', () => run(() => call(`${API}/${p.id}`, { method: 'PATCH', admin: true, body: { status: sel.value, reply: reply.value } })));
+  hide.addEventListener('click', () => run(() => call(`${API}/${p.id}`, { method: 'PATCH', admin: true, body: { hidden: !p.hidden } })));
+  del.addEventListener('click', () => { if (confirm('이 글을 지울까요? 되돌릴 수 없습니다.')) run(() => call(`${API}/${p.id}`, { method: 'DELETE', admin: true })); });
+  const row = el('div', 'row'); row.append(sel, save, hide, del, note);
+  box.append(reply, row);
+  return box;
+}
+
+/* 필터 */
+$('[data-filter]', sec).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filter = b.dataset.f;
+  sec.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+
+/* 글쓰기 */
+function setType(t) {
+  form.dataset.type = t;
+  form.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === t));
+  F.body.placeholder = PH[t];
+}
+setType('bug');
+form.querySelector('.bd-seg').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) setType(b.dataset.t); });
+$('[data-new]', sec).addEventListener('click', () => { form.classList.add('open'); F.title.focus(); });
+$('[data-cancel]', sec).addEventListener('click', () => { form.classList.remove('open'); msg.textContent = ''; });
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = form, btn = f.querySelector('[type="submit"]');
+  if (F.title.value.trim().length < 2 || F.body.value.trim().length < 5) { msg.textContent = '제목과 내용을 적어 주세요.'; msg.dataset.err = ''; return; }
+  btn.disabled = true; msg.textContent = ''; delete msg.dataset.err;
+  try {
+    const r = await call(API, { method: 'POST', body: { type: f.dataset.type, title: F.title.value, body: F.body.value, appVersion: F.appVersion.value, osVersion: F.osVersion.value, contact: F.contact.value, website: F.website.value } });
+    F.title.value = ''; F.body.value = ''; F.contact.value = '';
+    f.classList.remove('open');
+    filter = 'all'; sec.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === 'all'));
+    openId = r.id || null;
+    await load();
+  } catch (err) { msg.textContent = err.message; msg.dataset.err = ''; }
+  finally { btn.disabled = false; }
+});
+
+/* 관리: 주소 끝에 #admin을 붙이면 관리 키 칸이 열린다. 키는 이 브라우저에만 저장한다. */
+const login = $('[data-admin-login]', sec);
+function showLogin() { if (location.hash === '#admin' && !adminKey) { login.hidden = false; sec.scrollIntoView(); } }
+login.addEventListener('submit', async e => {
+  e.preventDefault();
+  adminKey = login.querySelector('input').value.trim();
+  try { await call(API + '?admin=1', { admin: true }); try { localStorage.setItem('glide-feedback-admin', adminKey); } catch (_) {} login.hidden = true; history.replaceState(null, '', location.pathname + '#board'); load(); }
+  catch (err) { adminKey = ''; login.querySelector('input').value = ''; login.querySelector('input').placeholder = '관리 키가 맞지 않습니다'; }
+});
+addEventListener('hashchange', showLogin);
+showLogin();
+load();
 })();
 </script>
 </body>
