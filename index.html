@@ -350,11 +350,37 @@ a { color: inherit; text-decoration: none; }
 .fld:focus { outline: none; border-color: color-mix(in oklab, var(--accent) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 16%, transparent); }
 .fld::placeholder { color: var(--faint); }
 textarea.fld { min-height: 150px; resize: vertical; }
-.bd-form { display: none; flex-direction: column; gap: 12px; padding: 20px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 12px 32px rgba(10,14,30,.06); transition: border-color .15s, box-shadow .15s; }
+.bd-form { display: none; flex-direction: column; gap: 12px; margin-bottom: 24px; }
 .bd-form.open { display: flex; }
-.bd-form.drop { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 16%, transparent); }
-.bd-form .bd-seg { align-self: flex-start; background: var(--bg2); border-color: transparent; }
-.bd-form .fld { background: var(--bg); }
+/* 글쓰기는 서식이 아니라 쓰는 면이다: 제목과 본문은 테두리 없이 크게, 부가 정보는 아래 도구 줄로 */
+.bd-compose { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 1px 2px rgba(10,14,30,.04), 0 14px 34px rgba(10,14,30,.07); transition: border-color .15s, box-shadow .15s; }
+.bd-compose:focus-within { border-color: color-mix(in oklab, var(--accent) 40%, var(--line)); }
+.bd-form.drop .bd-compose { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 16%, transparent); }
+.bd-compose .bd-seg { align-self: flex-start; margin: 16px 20px 0; background: var(--bg2); border-color: transparent; }
+.bd-in-title, .bd-in-body { display: block; width: 100%; border: 0; background: none; color: var(--fg); outline: none; }
+.bd-in-title { padding: 14px 20px 12px; font: 650 20px/1.35 var(--sys); letter-spacing: -.015em; }
+.bd-in-body { min-height: 190px; resize: vertical; padding: 14px 20px 16px; border-top: 1px solid var(--line); font: 15px/1.65 var(--sys); }
+.bd-in-title::placeholder, .bd-in-body::placeholder { color: var(--faint); }
+.bd-compose .bd-similar { margin: 0 20px 12px; }
+.bd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--line); }
+.bd-tool { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: 500 13px var(--sys); cursor: pointer; }
+.bd-tool svg { width: 16px; height: 16px; }
+.bd-tool:hover:not(:disabled) { background: var(--bg2); color: var(--fg); }
+.bd-tool:disabled { opacity: .4; cursor: default; }
+.bd-env-in { display: inline-flex; align-items: center; height: 32px; padding-left: 10px; border-radius: 8px; background: var(--bg2); font: 500 12.5px var(--sys); color: var(--muted); }
+.bd-bar .bd-env-in:first-of-type { margin-left: auto; }
+.bd-env-in input { width: 66px; height: 100%; padding: 0 10px 0 7px; border: 0; background: none; color: var(--fg); font: 12.5px var(--mono); outline: none; }
+.bd-env-in input::placeholder { color: var(--faint); }
+.bd-env-in:focus-within { box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 45%, transparent); }
+.bd-foot { display: flex; align-items: center; gap: 16px; }
+.bd-contact { flex: 0 1 320px; display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--faint); }
+.bd-contact svg { width: 15px; height: 15px; flex: 0 0 auto; }
+.bd-contact input { flex: 1; min-width: 0; border: 0; background: none; color: var(--fg); font: 14px var(--sys); outline: none; }
+.bd-contact input::placeholder { color: var(--faint); }
+.bd-contact:focus-within { border-color: color-mix(in oklab, var(--accent) 55%, transparent); color: var(--muted); }
+.bd-foot .bd-msg { flex: 1; text-align: right; }
+.bd-foot .dl { height: 40px; font-size: 14px; border: 0; cursor: pointer; }
+.bd-foot .dl:disabled { opacity: .5; cursor: default; transform: none; }
 .bd-similar { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .bd-similar[hidden] { display: none; }
 .bd-similar b { padding: 8px 12px 6px; font: 600 12px var(--sys); color: var(--muted); }
@@ -363,7 +389,8 @@ textarea.fld { min-height: 150px; resize: vertical; }
 .bd-similar .v { font: 600 12px var(--mono); color: var(--muted); }
 .bd-similar .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bd-similar .bst { font-size: 12px; color: var(--muted); }
-.bd-pics { display: flex; flex-wrap: wrap; gap: 10px; }
+.bd-pics { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 20px 16px; }
+.bd-pics[hidden] { display: none; }
 .bd-pic { position: relative; width: 92px; height: 72px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--bg2); }
 .bd-pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .2s; }
 .bd-pic[data-busy] img { opacity: .4; }
@@ -372,13 +399,7 @@ textarea.fld { min-height: 150px; resize: vertical; }
 .bd-pic[data-err] { border-color: #d9534f; }
 .bd-pic .x { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .bd-pic .x svg { width: 10px; height: 10px; }
-.bd-add { width: 92px; height: 72px; border-radius: 10px; border: 1.5px dashed color-mix(in oklab, var(--fg) 22%, transparent); background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
-.bd-add:hover { color: var(--fg); border-color: var(--accent); }
-.bd-add svg { width: 22px; height: 22px; }
-.bd-add[hidden] { display: none; }
-.bd-grid { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 12px; }
 .bd-form[data-type="idea"] .bug-only { display: none; }
-.bd-form[data-type="idea"] .bd-grid { grid-template-columns: 1fr; }
 .bd-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .bd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .bd-actions .dl { height: 40px; font-size: 14px; border: 0; cursor: pointer; }
@@ -425,7 +446,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
   .bd-facet button { flex: 0 0 auto; padding: 6px 0; border-bottom: 2px solid transparent; gap: 6px; }
   .bd-facet button .n { margin-left: 0; }
   .bd-facet button[aria-pressed="true"] { border-bottom-color: var(--fg); }
-  .bd-grid { grid-template-columns: 1fr 1fr; } .bd-grid .wide { grid-column: 1 / -1; }
+  .bd-foot { flex-wrap: wrap; } .bd-contact { flex: 1 1 100%; } .bd-foot .bd-msg { order: 3; flex-basis: 100%; text-align: left; } .bd-foot .bd-link { margin-left: auto; }
   .panes { height: 680px; } .a-title { margin-top: -130px; }
   .a-show { padding-top: 96px; } .a-install-sec, .a-notes { padding-top: 96px; }
 }
@@ -434,7 +455,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
   .a-switch button { width: 46px; height: 46px; }
   .bd-head { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; } .bd-vote { width: 44px; height: 50px; }
   .bd-detail { padding-left: 0; } .bd-thread { padding-left: 14px; } .bd-c::before { left: -20px; } .bd-ev::before { left: -19px; }
-  .bd-form { padding: 14px; margin-inline: -6px; } .bd-grid { grid-template-columns: 1fr; }
+  .bd-in-title, .bd-in-body { padding-inline: 16px; } .bd-compose .bd-seg { margin-inline: 16px; } .bd-pics { padding-inline: 16px; } .bd-env-in input { width: 62px; padding-right: 8px; }
   .panes { height: 620px; } .pane { width: 120px; height: 200px; margin-left: -60px; border-radius: 18px; } .a-title { margin-top: -100px; }
 }
 </style>
@@ -533,19 +554,26 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
     </div>
     <div class="bd-main">
       <form class="bd-form" data-form data-type="bug" novalidate>
-        <div class="bd-seg" role="group" aria-label="종류"><button type="button" data-t="bug" aria-pressed="true">버그</button><button type="button" data-t="idea" aria-pressed="false">개선</button></div>
-        <input class="fld" name="title" maxlength="120" placeholder="한 줄 요약" aria-label="제목" autocomplete="off" required>
-        <div class="bd-similar" data-similar hidden></div>
-        <textarea class="fld" name="body" maxlength="4000" aria-label="내용" required></textarea>
-        <div class="bd-pics" data-pics><button class="bd-add" type="button" data-add aria-label="스크린샷 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L8 19"/></svg></button></div>
-        <input type="file" accept="image/*" multiple hidden data-file>
-        <div class="bd-grid">
-          <input class="fld bug-only" name="appVersion" maxlength="40" value="0.3.0" placeholder="Glide 버전" aria-label="Glide 버전">
-          <input class="fld bug-only" name="osVersion" maxlength="40" placeholder="macOS 버전 (예: 27.1)" aria-label="macOS 버전">
-          <input class="fld wide" name="contact" maxlength="200" placeholder="연락처 (선택, 공개되지 않아요)" aria-label="연락처">
+        <div class="bd-compose">
+          <div class="bd-seg" role="group" aria-label="종류"><button type="button" data-t="bug" aria-pressed="true">버그</button><button type="button" data-t="idea" aria-pressed="false">개선</button></div>
+          <input class="bd-in-title" name="title" maxlength="120" placeholder="제목" aria-label="제목" autocomplete="off" required>
+          <div class="bd-similar" data-similar hidden></div>
+          <textarea class="bd-in-body" name="body" maxlength="4000" aria-label="내용" required></textarea>
+          <div class="bd-pics" data-pics hidden></div>
+          <div class="bd-bar">
+            <button class="bd-tool" type="button" data-add><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="3" width="13" height="10" rx="2"/><circle cx="5.5" cy="6.5" r="1.1"/><path d="m14.5 10.5-3.5-3.5-6.5 6"/></svg>스크린샷</button>
+            <label class="bd-env-in bug-only"><span>Glide</span><input name="appVersion" maxlength="40" value="0.3.0" aria-label="Glide 버전" autocomplete="off"></label>
+            <label class="bd-env-in bug-only"><span>macOS</span><input name="osVersion" maxlength="40" placeholder="27.1" aria-label="macOS 버전" autocomplete="off"></label>
+          </div>
         </div>
+        <input type="file" accept="image/*" multiple hidden data-file>
         <input class="bd-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="bd-actions"><button class="dl" type="submit">올리기</button><button class="bd-link" type="button" data-cancel>취소</button><span class="bd-msg" data-msg role="status"></span></div>
+        <div class="bd-foot">
+          <label class="bd-contact" title="Dennis만 봅니다"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><input name="contact" maxlength="200" placeholder="답변 받을 이메일 (선택)" aria-label="답변 받을 이메일, 공개되지 않음" autocomplete="email"></label>
+          <span class="bd-msg" data-msg role="status"></span>
+          <button class="bd-link" type="button" data-cancel>취소</button>
+          <button class="dl" type="submit">올리기</button>
+        </div>
       </form>
       <div class="bd-top"><span class="bd-count" data-count></span><div class="bd-sort" role="group" aria-label="정렬"><button type="button" data-sort="new" aria-pressed="true">최신</button><button type="button" data-sort="top" aria-pressed="false">공감순</button></div></div>
       <div class="bd-list" data-list aria-live="polite"><div class="bd-empty">불러오는 중</div></div>
@@ -820,7 +848,7 @@ const list = $('[data-list]', sec), form = $('[data-form]', sec), F = form.eleme
 const KIND = { bug: '버그', idea: '개선' };
 const STATUS = { open: '접수', progress: '진행 중', done: '완료', closed: '보류' };
 const STATUS_EV = { open: '접수로 바뀜', progress: '진행 중으로 바뀜', done: '완료됨', closed: '보류됨' };
-const PH = { bug: '무엇을 했을 때 어떻게 됐나요? 기대한 동작도 적어 주세요.', idea: '어떤 상황에서 무엇이 있으면 좋을까요?' };
+const PH = { bug: '무엇을 했을 때 어떻게 됐나요?\n기대한 동작도 적어 주세요.', idea: '어떤 상황에서 무엇이 있으면 좋을까요?' };
 const ICON = {
   up: '<svg viewBox="0 0 12 12"><path d="M6 1.5 11 9H1z" fill="currentColor"/></svg>',
   chat: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>',
@@ -1143,16 +1171,17 @@ async function shrink(file) {
   return new Promise(r => c.toBlob(r, 'image/jpeg', .88));
 }
 function drawPics() {
-  const wrap = $('[data-pics]', sec), add = $('[data-add]', sec);
-  wrap.querySelectorAll('.bd-pic').forEach(n => n.remove());
-  for (const pic of pics) {
+  const wrap = $('[data-pics]', sec);
+  wrap.replaceChildren(...pics.map(pic => {
     const box = el('div', 'bd-pic'); if (pic.busy) box.dataset.busy = ''; if (pic.err) { box.dataset.err = ''; box.title = pic.err; }
     const img = el('img'); img.src = pic.url; img.alt = '';
     const x = btn('x'); x.setAttribute('aria-label', '스크린샷 빼기'); x.append(svg(ICON.x));
     x.addEventListener('click', () => { pics.splice(pics.indexOf(pic), 1); URL.revokeObjectURL(pic.url); drawPics(); });
-    box.append(img, x); wrap.insertBefore(box, add);
-  }
-  add.hidden = pics.length >= MAX_PICS;
+    box.append(img, x);
+    return box;
+  }));
+  wrap.hidden = !pics.length;
+  $('[data-add]', sec).disabled = pics.length >= MAX_PICS;
 }
 async function addFiles(files) {
   for (const file of [...files].filter(f => f.type.startsWith('image/'))) {
