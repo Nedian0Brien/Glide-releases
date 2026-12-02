@@ -245,65 +245,158 @@ a { color: inherit; text-decoration: none; }
 .rn li strong { color: var(--fg); font-weight: 600; margin-right: 6px; }
 .rn li strong + * { color: inherit; }
 
-/* 버그·개선 게시판(server/feedback). 글 내용은 textContent로만 넣는다. */
+/* 버그·개선 게시판(server/feedback). 사용자 글은 textContent로만 넣는다.
+   목록 왼쪽의 공감 칸이 우선순위를 보여 주고, 글을 펼치면 본문·스크린샷·댓글 흐름이 이어진다. */
 .a-board { padding-block: 0 140px; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px 64px; align-items: start; }
-.bd-side { display: flex; flex-direction: column; gap: 22px; position: sticky; top: 24px; }
-.bd-filter { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
-.bd-filter button { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--muted); font: 500 14px var(--sys); cursor: pointer; text-align: left; }
-.bd-filter button span { font: 12px var(--mono); color: var(--faint); }
-.bd-filter button:hover, .bd-filter button[aria-pressed="true"] { color: var(--fg); }
-.bd-filter button[aria-pressed="true"] span { color: var(--accent); }
+.bd-side { display: flex; flex-direction: column; gap: 26px; position: sticky; top: 24px; }
+.bd-search { position: relative; }
+.bd-search svg { position: absolute; left: 12px; top: 50%; width: 15px; height: 15px; margin-top: -7.5px; color: var(--faint); pointer-events: none; }
+.bd-search .fld { padding-left: 36px; }
+.bd-facet { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.bd-facet button { display: flex; align-items: center; gap: 10px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--muted); font: 500 14px var(--sys); cursor: pointer; text-align: left; }
+.bd-facet button .n { margin-left: auto; font: 12px var(--mono); color: var(--faint); }
+.bd-facet button:hover, .bd-facet button[aria-pressed="true"] { color: var(--fg); }
+.bd-facet button[aria-pressed="true"] .n { color: var(--accent); }
 .bd-new { align-self: flex-start; height: 40px; padding: 0 16px; font-size: 14px; border: 0; cursor: pointer; }
+.bd-new svg { width: 15px; height: 15px; }
 .bd-admin { display: flex; gap: 6px; } .bd-admin[hidden] { display: none; } .bd-admin input { flex: 1; min-width: 0; }
+.bd-adminbar { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.bd-adminbar[hidden] { display: none; }
+.bd-adminbar svg { width: 15px; height: 15px; fill: var(--accent); flex: 0 0 auto; }
+.bd-adminbar b { color: var(--fg); font-weight: 600; }
+.bd-adminbar .bd-link { margin-left: auto; }
+
+/* 상태 표시: 비었으면 접수, 채웠으면 진행 중(파랑)·완료(초록), 점선이면 보류 */
+.bst { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.bst::before { content: ""; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--faint); box-sizing: border-box; }
+.bst[data-s="progress"]::before { border-color: var(--accent); background: var(--accent); }
+.bst[data-s="done"]::before { border-color: #2fb36b; background: #2fb36b; }
+.bst[data-s="closed"]::before { border-style: dashed; }
+
+.bd-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; }
+.bd-count { font: 12px var(--mono); color: var(--faint); }
+.bd-sort { display: inline-flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--bg2); }
+.bd-sort button { height: 28px; padding: 0 11px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 500 12.5px var(--sys); cursor: pointer; }
+.bd-sort button[aria-pressed="true"] { background: var(--card); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--line); }
+
 .bd-list { border-top: 1px solid var(--line); }
-.bd-empty { padding: 28px 0; color: var(--faint); font-size: 14px; border-bottom: 1px solid var(--line); }
-.bd-item { border-bottom: 1px solid var(--line); }
-.bd-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; width: 100%; padding: 15px 0; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
-.bd-type { font: 11px var(--mono); letter-spacing: .04em; color: var(--faint); }
-.bd-item[data-type="bug"] .bd-type { color: #d9534f; }
-.bd-title { font-size: 15px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bd-row:hover .bd-title { color: var(--accent); }
-.bd-st { display: inline-flex; align-items: center; gap: 6px; font: 12px var(--sys); color: var(--muted); white-space: nowrap; }
-.bd-st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--faint); }
-.bd-st[data-s="progress"]::before { border-color: var(--accent); background: var(--accent); }
-.bd-st[data-s="done"]::before { border-color: #2fb36b; background: #2fb36b; }
-.bd-st[data-s="closed"]::before { border-style: dashed; }
-.bd-date { font: 12px var(--mono); color: var(--faint); min-width: 44px; text-align: right; }
-.bd-body { display: none; padding: 0 0 22px 66px; }
-.bd-item.open .bd-body { display: block; }
-.bd-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: color-mix(in oklab, var(--fg) 82%, transparent); font-size: 14.5px; line-height: 1.65; }
-.bd-meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font: 12px var(--mono); color: var(--faint); }
-.bd-vote { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--muted); font: 500 12.5px var(--sys); cursor: pointer; }
-.bd-vote:hover { color: var(--fg); } .bd-vote[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in oklab, var(--accent) 45%, transparent); cursor: default; }
-.bd-vote svg { width: 12px; height: 12px; }
-.bd-reply { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
-.bd-reply .who { display: flex; align-items: center; gap: 8px; font: 600 12.5px var(--sys); margin-bottom: 6px; }
-.bd-reply .who svg { width: 14px; height: 14px; fill: var(--accent); }
-.bd-reply .who span { font: 12px var(--mono); color: var(--faint); font-weight: 400; }
-.bd-form { display: none; flex-direction: column; gap: 12px; padding: 4px 0 28px; margin-bottom: 10px; }
-.bd-form.open { display: flex; }
-.bd-seg { display: inline-flex; align-self: flex-start; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
-.bd-seg button { height: 32px; padding: 0 14px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 500 13.5px var(--sys); cursor: pointer; }
+.bd-empty { padding: 34px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.bd-item { border-bottom: 1px solid var(--line); scroll-margin-top: 24px; }
+.bd-head { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 0; }
+.bd-vote { width: 50px; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); color: var(--muted); font: 600 14px var(--mono); cursor: pointer; transition: color .15s, border-color .15s, transform .15s; }
+.bd-vote svg { width: 11px; height: 11px; transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
+.bd-vote:hover { color: var(--fg); border-color: color-mix(in oklab, var(--fg) 22%, transparent); }
+.bd-vote[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in oklab, var(--accent) 50%, transparent); background: color-mix(in oklab, var(--accent) 7%, var(--card)); }
+.bd-vote[aria-pressed="true"] svg { transform: translateY(-2px); }
+.bd-vote:active { transform: scale(.94); }
+.bd-open { min-width: 0; display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.bd-title { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; }
+.bd-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-open:hover .bd-title span { color: var(--accent); }
+.bd-item.open .bd-title span { white-space: normal; }
+.bd-unseen { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.bd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 12.5px; color: var(--muted); }
+.bd-meta .ico { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 12px; color: var(--faint); }
+.bd-meta .ico svg { width: 13px; height: 13px; }
+.bd-meta time { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+.bd-kind[data-t="bug"] { color: #d9534f; }
+
+.bd-detail { display: none; padding: 2px 0 26px 66px; }
+.bd-item.open .bd-detail { display: block; }
+.bd-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: color-mix(in oklab, var(--fg) 84%, transparent); font-size: 15px; line-height: 1.7; max-width: 70ch; }
+.bd-env { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.bd-env span { font: 12px var(--mono); color: var(--muted); padding: 3px 8px; border-radius: 6px; background: var(--bg2); }
+.bd-shots { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.bd-shot { position: relative; height: 120px; max-width: 220px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg2); padding: 0; cursor: zoom-in; }
+.bd-shot img { display: block; height: 100%; width: auto; max-width: 220px; object-fit: cover; }
+.bd-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 18px; }
+.bd-link { border: 0; background: none; padding: 0; color: var(--muted); font: 500 13px var(--sys); cursor: pointer; text-decoration: none; }
+.bd-link:hover { color: var(--fg); }
+.bd-link.danger:hover { color: #d9534f; }
+
+/* 관리 줄 */
+.bd-adm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; padding: 12px 14px; border: 1px dashed color-mix(in oklab, var(--accent) 40%, var(--line)); border-radius: 12px; }
+.bd-seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.bd-seg button { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 500 13px var(--sys); cursor: pointer; }
 .bd-seg button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
+.bd-seg button.bst::before { margin-right: 0; }
+.bd-seg button[aria-pressed="true"].bst::before { border-color: currentColor; }
+.bd-adm .contact { font: 12px var(--mono); color: var(--muted); }
+
+/* 댓글 흐름: 왼쪽 선 하나에 댓글과 상태 변경이 시간순으로 붙는다 */
+.bd-thread { margin-top: 24px; display: flex; flex-direction: column; gap: 18px; padding-left: 18px; border-left: 2px solid var(--line); }
+.bd-c { position: relative; }
+.bd-c::before { content: ""; position: absolute; left: -24px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); border: 2px solid var(--line); box-sizing: border-box; }
+.bd-c[data-admin]::before { border-color: var(--accent); background: var(--accent); }
+.bd-c .who { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.bd-c .who svg { width: 14px; height: 14px; fill: var(--accent); }
+.bd-c .who time { font: 400 12px var(--mono); color: var(--faint); }
+.bd-c .who .bd-link { margin-left: 4px; font-size: 12px; font-weight: 400; }
+.bd-c .bd-text { font-size: 14.5px; }
+.bd-ev { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.bd-ev .bst::before { display: none; }
+.bd-ev::before { width: 8px; height: 8px; left: -23px; top: 50%; margin-top: -4px; border-width: 1.5px; border-color: var(--faint); background: var(--bg); }
+.bd-ev[data-s="progress"]::before { border-color: var(--accent); background: var(--accent); }
+.bd-ev[data-s="done"]::before { border-color: #2fb36b; background: #2fb36b; }
+.bd-ev[data-s="closed"]::before { border-style: dashed; }
+.bd-ev .bst { color: var(--fg); font-weight: 600; gap: 0; }
+.bd-ev time { font: 12px var(--mono); color: var(--faint); }
+.bd-reply { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.bd-reply textarea.fld { min-height: 76px; }
+.bd-reply .bd-actions { justify-content: flex-start; }
+
+/* 글쓰기 */
 .fld { width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); font: 14.5px/1.5 var(--sys); }
 .fld:focus { outline: none; border-color: color-mix(in oklab, var(--accent) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 16%, transparent); }
 .fld::placeholder { color: var(--faint); }
-textarea.fld { min-height: 140px; resize: vertical; }
+textarea.fld { min-height: 150px; resize: vertical; }
+.bd-form { display: none; flex-direction: column; gap: 12px; padding: 20px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 12px 32px rgba(10,14,30,.06); transition: border-color .15s, box-shadow .15s; }
+.bd-form.open { display: flex; }
+.bd-form.drop { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 16%, transparent); }
+.bd-form .bd-seg { align-self: flex-start; background: var(--bg2); border-color: transparent; }
+.bd-form .fld { background: var(--bg); }
+.bd-similar { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.bd-similar[hidden] { display: none; }
+.bd-similar b { padding: 8px 12px 6px; font: 600 12px var(--sys); color: var(--muted); }
+.bd-similar button { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--fg); font: 14px var(--sys); text-align: left; cursor: pointer; }
+.bd-similar button:hover { background: var(--bg2); }
+.bd-similar .v { font: 600 12px var(--mono); color: var(--muted); }
+.bd-similar .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-similar .bst { font-size: 12px; color: var(--muted); }
+.bd-pics { display: flex; flex-wrap: wrap; gap: 10px; }
+.bd-pic { position: relative; width: 92px; height: 72px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--bg2); }
+.bd-pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .2s; }
+.bd-pic[data-busy] img { opacity: .4; }
+.bd-pic[data-busy]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 8px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) 40%, transparent 40%) 0 0 / 250% 100%; animation: bd-load 1s linear infinite; }
+@keyframes bd-load { to { background-position: -150% 0; } }
+.bd-pic[data-err] { border-color: #d9534f; }
+.bd-pic .x { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.bd-pic .x svg { width: 10px; height: 10px; }
+.bd-add { width: 92px; height: 72px; border-radius: 10px; border: 1.5px dashed color-mix(in oklab, var(--fg) 22%, transparent); background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.bd-add:hover { color: var(--fg); border-color: var(--accent); }
+.bd-add svg { width: 22px; height: 22px; }
+.bd-add[hidden] { display: none; }
 .bd-grid { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 12px; }
 .bd-form[data-type="idea"] .bug-only { display: none; }
 .bd-form[data-type="idea"] .bd-grid { grid-template-columns: 1fr; }
 .bd-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.bd-actions { display: flex; align-items: center; gap: 14px; }
+.bd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .bd-actions .dl { height: 40px; font-size: 14px; border: 0; cursor: pointer; }
 .bd-actions .dl:disabled { opacity: .5; cursor: default; transform: none; }
 .bd-msg { font-size: 13px; color: var(--muted); }
 .bd-msg[data-err] { color: #d9534f; }
-.bd-link { border: 0; background: none; padding: 0; color: var(--muted); font: 500 13px var(--sys); cursor: pointer; }
-.bd-link:hover { color: var(--fg); }
-.bd-adm { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 10px; }
-.bd-adm .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.bd-adm select.fld { width: auto; padding: 7px 10px; }
-.bd-adm textarea.fld { min-height: 80px; }
+.bd-more[hidden] { display: none; }
+.bd-more { display: flex; justify-content: center; padding-top: 22px; }
+.bd-more button { height: 38px; padding: 0 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); font: 500 13.5px var(--sys); cursor: pointer; }
+.bd-more button:hover { border-color: color-mix(in oklab, var(--fg) 25%, transparent); }
+.bd-edit { display: flex; flex-direction: column; gap: 10px; max-width: 70ch; }
+
+/* 스크린샷 크게 보기 */
+.bd-lb { padding: 0; border: 0; background: none; max-width: 94vw; max-height: 92vh; }
+.bd-lb::backdrop { background: rgba(6,8,14,.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.bd-lb img { display: block; max-width: 94vw; max-height: 92vh; border-radius: 10px; cursor: zoom-out; }
+
+@media (prefers-reduced-motion: reduce) { .bd-vote, .bd-vote svg, .bd-pic[data-busy]::after { transition: none; animation: none; } }
 
 footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(safe-area-inset-bottom, 0px)); color: var(--faint); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; }
 
@@ -327,7 +420,11 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
 
 @media (max-width: 860px) {
   .a-install, .a-notes, .a-board { grid-template-columns: 1fr; }
-  .bd-side { position: static; } .bd-filter { flex-direction: row; gap: 18px; border-top: 0; } .bd-filter button { border-bottom: 2px solid transparent; gap: 6px; } .bd-filter button[aria-pressed="true"] { border-bottom-color: var(--fg); }
+  .bd-side { position: static; gap: 16px; }
+  .bd-facet { flex-direction: row; gap: 18px; border-top: 0; overflow-x: auto; scrollbar-width: none; }
+  .bd-facet button { flex: 0 0 auto; padding: 6px 0; border-bottom: 2px solid transparent; gap: 6px; }
+  .bd-facet button .n { margin-left: 0; }
+  .bd-facet button[aria-pressed="true"] { border-bottom-color: var(--fg); }
   .bd-grid { grid-template-columns: 1fr 1fr; } .bd-grid .wide { grid-column: 1 / -1; }
   .panes { height: 680px; } .a-title { margin-top: -130px; }
   .a-show { padding-top: 96px; } .a-install-sec, .a-notes { padding-top: 96px; }
@@ -335,8 +432,9 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
 @media (max-width: 520px) {
   .nav .ghost { display: none; }
   .a-switch button { width: 46px; height: 46px; }
-  .bd-row { grid-template-columns: 40px minmax(0, 1fr) auto; } .bd-date { display: none; } .bd-body { padding-left: 0; }
-  .bd-grid { grid-template-columns: 1fr; }
+  .bd-head { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; } .bd-vote { width: 44px; height: 50px; }
+  .bd-detail { padding-left: 0; } .bd-thread { padding-left: 14px; } .bd-c::before { left: -20px; } .bd-ev::before { left: -19px; }
+  .bd-form { padding: 14px; margin-inline: -6px; } .bd-grid { grid-template-columns: 1fr; }
   .panes { height: 620px; } .pane { width: 120px; height: 200px; margin-left: -60px; border-radius: 18px; } .a-title { margin-top: -100px; }
 }
 </style>
@@ -416,29 +514,44 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
   <section class="wrap a-board" id="board" aria-labelledby="board-h">
     <h2 class="sec-h" id="board-h">버그 · 개선</h2>
     <div class="bd-side">
-      <div class="bd-filter" data-filter>
-        <button type="button" data-f="all" aria-pressed="true">전체<span data-n="all">0</span></button>
-        <button type="button" data-f="bug" aria-pressed="false">버그<span data-n="bug">0</span></button>
-        <button type="button" data-f="idea" aria-pressed="false">개선<span data-n="idea">0</span></button>
+      <label class="bd-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.8"/><path d="m10.6 10.6 3.4 3.4"/></svg><input class="fld" type="search" data-q placeholder="검색" aria-label="글 검색" autocomplete="off"></label>
+      <div class="bd-facet" data-facet="type" role="group" aria-label="종류">
+        <button type="button" data-v="all" aria-pressed="true">전체<span class="n" data-n="type-all">0</span></button>
+        <button type="button" data-v="bug" aria-pressed="false">버그<span class="n" data-n="type-bug">0</span></button>
+        <button type="button" data-v="idea" aria-pressed="false">개선<span class="n" data-n="type-idea">0</span></button>
       </div>
-      <button class="dl bd-new" type="button" data-new>글쓰기</button>
+      <div class="bd-facet" data-facet="status" role="group" aria-label="상태">
+        <button type="button" data-v="all" aria-pressed="true">모든 상태<span class="n" data-n="status-all">0</span></button>
+        <button type="button" data-v="open" aria-pressed="false"><i class="bst" data-s="open"></i>접수<span class="n" data-n="status-open">0</span></button>
+        <button type="button" data-v="progress" aria-pressed="false"><i class="bst" data-s="progress"></i>진행 중<span class="n" data-n="status-progress">0</span></button>
+        <button type="button" data-v="done" aria-pressed="false"><i class="bst" data-s="done"></i>완료<span class="n" data-n="status-done">0</span></button>
+        <button type="button" data-v="closed" aria-pressed="false"><i class="bst" data-s="closed"></i>보류<span class="n" data-n="status-closed">0</span></button>
+      </div>
+      <button class="dl bd-new" type="button" data-new><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>글쓰기</button>
+      <div class="bd-adminbar" data-adminbar hidden><svg viewBox="0 0 18 18"><use href="#mark"/></svg><span>관리 중</span><b data-unseen></b><button class="bd-link" type="button" data-logout>나가기</button></div>
       <form class="bd-admin" data-admin-login hidden><input class="fld" type="password" placeholder="관리 키" autocomplete="current-password" aria-label="관리 키"><button class="bd-link" type="submit">확인</button></form>
     </div>
     <div class="bd-main">
       <form class="bd-form" data-form data-type="bug" novalidate>
         <div class="bd-seg" role="group" aria-label="종류"><button type="button" data-t="bug" aria-pressed="true">버그</button><button type="button" data-t="idea" aria-pressed="false">개선</button></div>
-        <input class="fld" name="title" maxlength="120" placeholder="한 줄 요약" aria-label="제목" required>
+        <input class="fld" name="title" maxlength="120" placeholder="한 줄 요약" aria-label="제목" autocomplete="off" required>
+        <div class="bd-similar" data-similar hidden></div>
         <textarea class="fld" name="body" maxlength="4000" aria-label="내용" required></textarea>
+        <div class="bd-pics" data-pics><button class="bd-add" type="button" data-add aria-label="스크린샷 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L8 19"/></svg></button></div>
+        <input type="file" accept="image/*" multiple hidden data-file>
         <div class="bd-grid">
           <input class="fld bug-only" name="appVersion" maxlength="40" value="0.3.0" placeholder="Glide 버전" aria-label="Glide 버전">
           <input class="fld bug-only" name="osVersion" maxlength="40" placeholder="macOS 버전 (예: 27.1)" aria-label="macOS 버전">
           <input class="fld wide" name="contact" maxlength="200" placeholder="연락처 (선택, 공개되지 않아요)" aria-label="연락처">
         </div>
         <input class="bd-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="bd-actions"><button class="dl" type="submit">올리기</button><button class="bd-link" type="button" data-cancel>취소</button><span class="bd-msg" data-msg></span></div>
+        <div class="bd-actions"><button class="dl" type="submit">올리기</button><button class="bd-link" type="button" data-cancel>취소</button><span class="bd-msg" data-msg role="status"></span></div>
       </form>
+      <div class="bd-top"><span class="bd-count" data-count></span><div class="bd-sort" role="group" aria-label="정렬"><button type="button" data-sort="new" aria-pressed="true">최신</button><button type="button" data-sort="top" aria-pressed="false">공감순</button></div></div>
       <div class="bd-list" data-list aria-live="polite"><div class="bd-empty">불러오는 중</div></div>
+      <div class="bd-more" data-more hidden><button type="button">더 보기</button></div>
     </div>
+    <dialog class="bd-lb" data-lb><img alt=""></dialog>
   </section>
   <footer class="wrap"><span>0.1.0을 쓰고 있다면 이번 한 번만 여기서 받아 바꿔 주세요.</span><a href="https://github.com/Nedian0Brien/Glide-releases/releases">이전 버전 ↗</a></footer>
 <script>
@@ -699,146 +812,408 @@ if (panesBox) {
 <script>
 /* 버그·개선 게시판. API는 같은 주소의 /api/(server/feedback). 사용자 글은 textContent로만 넣는다. */
 (() => {
-const API = '/api/posts';
-const $ = (sel, el = document) => el.querySelector(sel);
+const API = '/api';
+const PAGE = 20, MAX_PICS = 3, MAX_SIDE = 2400;
+const $ = (s, el = document) => el.querySelector(s);
 const sec = $('#board'); if (!sec) return;
-const list = $('[data-list]', sec), form = $('[data-form]', sec), msg = $('[data-msg]', sec);
-const F = form.elements; // form.title은 폼의 title 속성이라 입력칸은 elements로 찾는다.
-const LABEL = { bug: '버그', idea: '개선' };
+const list = $('[data-list]', sec), form = $('[data-form]', sec), F = form.elements, msg = $('[data-msg]', sec);
+const KIND = { bug: '버그', idea: '개선' };
 const STATUS = { open: '접수', progress: '진행 중', done: '완료', closed: '보류' };
+const STATUS_EV = { open: '접수로 바뀜', progress: '진행 중으로 바뀜', done: '완료됨', closed: '보류됨' };
 const PH = { bug: '무엇을 했을 때 어떻게 됐나요? 기대한 동작도 적어 주세요.', idea: '어떤 상황에서 무엇이 있으면 좋을까요?' };
-let posts = [], voted = new Set(), filter = 'all', openId = null;
-let adminKey = ''; try { adminKey = localStorage.getItem('glide-feedback-admin') || ''; } catch (e) {}
+const ICON = {
+  up: '<svg viewBox="0 0 12 12"><path d="M6 1.5 11 9H1z" fill="currentColor"/></svg>',
+  chat: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>',
+  pic: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="m14 10-3-3-6 6"/></svg>',
+  x: '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m2 2 6 6M8 2 2 8"/></svg>',
+  mark: '<svg viewBox="0 0 18 18"><use href="#mark"/></svg>',
+};
 
+/* 상태 */
+let posts = [], voted = new Set(), limit = PAGE, openId = null;
+const view = { type: 'all', status: 'all', q: '', sort: 'new' };
+const threads = new Map(), drafts = new Map(), editing = new Set();
+const store = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch (e) { return fallback; } };
+const save = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let adminKey = store('glide-feedback-admin', '');
+const mine = store('glide-feedback-mine', { posts: {}, comments: {} });
+
+/* 도우미 */
 function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-function when(iso) { const d = new Date(iso); return `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')}`; }
-function day(iso) { const d = new Date(iso); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; }
-async function call(url, opt = {}) {
-  const headers = { 'content-type': 'application/json' };
-  if (opt.admin) headers.authorization = 'Bearer ' + adminKey;
-  const r = await fetch(url, { method: opt.method || 'GET', headers, body: opt.body ? JSON.stringify(opt.body) : undefined });
+function svg(html) { const t = document.createElement('template'); t.innerHTML = html; return t.content.firstChild; }
+function btn(cls, text, fn) { const b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
+function ago(iso) {
+  const d = new Date(iso), s = (Date.now() - d) / 1000;
+  if (s < 60) return '방금';
+  if (s < 3600) return `${Math.floor(s / 60)}분 전`;
+  if (s < 86400) return `${Math.floor(s / 3600)}시간 전`;
+  if (s < 86400 * 7) return `${Math.floor(s / 86400)}일 전`;
+  return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
+}
+function time(iso) { const t = el('time', null, ago(iso)); t.dateTime = iso; t.title = new Date(iso).toLocaleString('ko-KR'); return t; }
+function st(status, text) { const s = el('span', 'bst', text ?? STATUS[status]); s.dataset.s = status; return s; }
+const imgUrl = i => `${API}/files/${i.id}.${i.kind === 'png' ? 'png' : 'jpg'}`;
+async function call(path, opt = {}) {
+  const headers = {};
+  if (opt.json) headers['content-type'] = 'application/json';
+  if (adminKey) headers.authorization = 'Bearer ' + adminKey;
+  if (opt.key) headers['x-edit-key'] = opt.key;
+  const r = await fetch(API + path, { method: opt.method || 'GET', headers, body: opt.json ? JSON.stringify(opt.json) : opt.body });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(data.error || '요청을 처리하지 못했습니다.'), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(data.error || '요청을 처리하지 못했습니다. 잠시 뒤에 다시 해 주세요.'), { status: r.status });
   return data;
 }
+function flash(node, text, ms = 1600) { const old = node.textContent; node.textContent = text; setTimeout(() => { node.textContent = old; }, ms); }
 
+/* 비슷한 글: 두 글자씩 끊어 겹치는 비율로 잰다(한국어는 띄어쓰기가 들쭉날쭉해서 단어보다 낫다). */
+function grams(s) { const t = s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); const g = new Set(); for (let i = 0; i < t.length - 1; i++) g.add(t.slice(i, i + 2)); return g; }
+function likeness(a, b) { if (!a.size || !b.size) return 0; let n = 0; for (const x of a) if (b.has(x)) n++; return 2 * n / (a.size + b.size); }
+
+/* 불러오기 */
 async function load() {
   try {
-    const data = adminKey ? await call(API + '?admin=1', { admin: true }) : await call(API);
+    const data = await call('/posts' + (adminKey ? '?admin=1' : ''));
     posts = data.posts; voted = new Set(data.voted);
   } catch (e) {
-    if (e.status === 401) { adminKey = ''; try { localStorage.removeItem('glide-feedback-admin'); } catch (_) {} return load(); }
-    list.replaceChildren(el('div', 'bd-empty', '게시판을 불러오지 못했습니다.')); return;
+    if (e.status === 401) { setAdmin(''); return load(); }
+    list.replaceChildren(el('div', 'bd-empty', '게시판을 불러오지 못했습니다. 잠시 뒤에 새로고침해 주세요.'));
+    return;
   }
   render();
+  openFromHash();
+}
+async function loadThread(id) {
+  const data = await call(`/posts/${id}`);
+  threads.set(id, data.comments);
+  const i = posts.findIndex(p => p.id === id); if (i >= 0) posts[i] = { ...posts[i], ...data.post };
 }
 
+/* 목록 */
+function matches(p) {
+  if (view.type !== 'all' && p.type !== view.type) return false;
+  if (view.status !== 'all' && p.status !== view.status) return false;
+  if (view.q) { const hay = (p.title + '\n' + p.body).toLowerCase(); return view.q.toLowerCase().split(/\s+/).filter(Boolean).every(t => hay.includes(t)); }
+  return true;
+}
+function counts() {
+  const byType = posts.filter(p => (view.status === 'all' || p.status === view.status));
+  const byStatus = posts.filter(p => (view.type === 'all' || p.type === view.type));
+  $('[data-n="type-all"]', sec).textContent = byType.length;
+  for (const t of ['bug', 'idea']) $(`[data-n="type-${t}"]`, sec).textContent = byType.filter(p => p.type === t).length;
+  $('[data-n="status-all"]', sec).textContent = byStatus.length;
+  for (const s of Object.keys(STATUS)) $(`[data-n="status-${s}"]`, sec).textContent = byStatus.filter(p => p.status === s).length;
+  const unseen = adminKey ? posts.filter(p => !p.admin_seen).length : 0;
+  $('[data-unseen]', sec).textContent = unseen ? `새 글 ${unseen}` : '';
+}
 function render() {
-  for (const k of ['all', 'bug', 'idea']) $(`[data-n="${k}"]`, sec).textContent = posts.filter(p => k === 'all' || p.type === k).length;
-  const shown = posts.filter(p => filter === 'all' || p.type === filter);
-  if (!shown.length) { list.replaceChildren(el('div', 'bd-empty', filter === 'all' ? '아직 올라온 글이 없습니다.' : `아직 ${LABEL[filter]} 글이 없습니다.`)); return; }
+  counts();
+  const all = posts.filter(matches);
+  const sorted = view.sort === 'top' ? [...all].sort((a, b) => b.votes - a.votes || b.id - a.id) : all;
+  const shown = sorted.slice(0, Math.max(limit, openId ? sorted.findIndex(p => p.id === openId) + 1 : 0));
+  $('[data-count]', sec).textContent = posts.length ? `글 ${all.length}개` : '';
+  $('[data-more]', sec).hidden = shown.length >= sorted.length;
+  if (!shown.length) { list.replaceChildren(empty()); return; }
   list.replaceChildren(...shown.map(item));
 }
-
-function item(p) {
-  const li = el('div', 'bd-item' + (p.id === openId ? ' open' : ''));
-  li.dataset.type = p.type; li.dataset.id = p.id;
-  const row = el('button', 'bd-row'); row.type = 'button'; row.setAttribute('aria-expanded', p.id === openId);
-  const st = el('span', 'bd-st', STATUS[p.status] || p.status); st.dataset.s = p.status;
-  row.append(el('span', 'bd-type', p.type === 'bug' ? 'BUG' : 'IDEA'), el('span', 'bd-title', (p.hidden ? '[숨김] ' : '') + p.title), st, el('span', 'bd-date', when(p.created_at)));
-  row.addEventListener('click', () => { openId = openId === p.id ? null : p.id; render(); });
-
-  const body = el('div', 'bd-body');
-  body.append(el('p', 'bd-text', p.body));
-  const meta = el('div', 'bd-meta');
-  const vote = el('button', 'bd-vote'); vote.type = 'button';
-  const mine = voted.has(p.id);
-  vote.setAttribute('aria-pressed', mine);
-  vote.innerHTML = '<svg viewBox="0 0 12 12"><path d="M6 2 11 9H1z" fill="currentColor"/></svg>';
-  vote.append(document.createTextNode((p.type === 'bug' ? '나도 겪어요 ' : '나도 원해요 ') + p.votes));
-  vote.addEventListener('click', async () => {
-    if (voted.has(p.id)) return;
-    try { const r = await call(`${API}/${p.id}/vote`, { method: 'POST' }); p.votes = r.votes; voted.add(p.id); render(); } catch (e) {}
-  });
-  meta.append(vote, el('span', null, day(p.created_at)));
-  if (p.app_version) meta.append(el('span', null, 'Glide ' + p.app_version));
-  if (p.os_version) meta.append(el('span', null, 'macOS ' + p.os_version));
-  body.append(meta);
-
-  if (p.reply) {
-    const rep = el('div', 'bd-reply'), who = el('div', 'who');
-    who.innerHTML = '<svg viewBox="0 0 18 18"><use href="#mark"/></svg>';
-    who.append(document.createTextNode('Glide'), el('span', null, p.replied_at ? day(p.replied_at) : ''));
-    rep.append(who, el('p', 'bd-text', p.reply));
-    body.append(rep);
-  }
-  if (adminKey) body.append(adminPanel(p));
-  li.append(row, body);
-  return li;
-}
-
-function adminPanel(p) {
-  const box = el('div', 'bd-adm');
-  if (p.contact) box.append(el('div', 'bd-meta', '연락처 ' + p.contact));
-  const sel = el('select', 'fld');
-  for (const [k, v] of Object.entries(STATUS)) { const o = el('option', null, v); o.value = k; o.selected = k === p.status; sel.append(o); }
-  const reply = el('textarea', 'fld'); reply.value = p.reply; reply.placeholder = '답변';
-  const save = el('button', 'bd-link', '저장'), hide = el('button', 'bd-link', p.hidden ? '보이기' : '숨기기'), del = el('button', 'bd-link', '삭제');
-  for (const b of [save, hide, del]) b.type = 'button';
-  const note = el('span', 'bd-msg');
-  const run = async (fn) => { try { await fn(); await load(); } catch (e) { note.textContent = e.message; note.dataset.err = ''; } };
-  save.addEventListener('click', () => run(() => call(`${API}/${p.id}`, { method: 'PATCH', admin: true, body: { status: sel.value, reply: reply.value } })));
-  hide.addEventListener('click', () => run(() => call(`${API}/${p.id}`, { method: 'PATCH', admin: true, body: { hidden: !p.hidden } })));
-  del.addEventListener('click', () => { if (confirm('이 글을 지울까요? 되돌릴 수 없습니다.')) run(() => call(`${API}/${p.id}`, { method: 'DELETE', admin: true })); });
-  const row = el('div', 'row'); row.append(sel, save, hide, del, note);
-  box.append(reply, row);
+function empty() {
+  const box = el('div', 'bd-empty');
+  if (!posts.length) { box.append(el('span', null, '아직 올라온 글이 없습니다.'), btn('bd-link', '첫 글 쓰기', () => openForm())); return box; }
+  if (view.q) { box.append(el('span', null, `"${view.q}"와 맞는 글이 없습니다.`), btn('bd-link', '이 내용으로 새 글 쓰기', () => openForm(view.q))); return box; }
+  box.append(el('span', null, '이 조건에 맞는 글이 없습니다.'), btn('bd-link', '필터 지우기', () => setView({ type: 'all', status: 'all' })));
   return box;
 }
 
-/* 필터 */
-$('[data-filter]', sec).addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  filter = b.dataset.f;
-  sec.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b));
+function item(p) {
+  const li = el('article', 'bd-item' + (p.id === openId ? ' open' : ''));
+  li.id = `p-${p.id}`; li.dataset.id = p.id;
+  const head = el('div', 'bd-head');
+
+  const vote = btn('bd-vote'); vote.setAttribute('aria-pressed', voted.has(p.id));
+  vote.setAttribute('aria-label', `${p.type === 'bug' ? '나도 겪어요' : '나도 원해요'} ${p.votes}`);
+  vote.title = p.type === 'bug' ? '나도 겪어요' : '나도 원해요';
+  vote.append(svg(ICON.up), el('span', null, p.votes));
+  vote.addEventListener('click', async () => {
+    const on = !voted.has(p.id);
+    on ? voted.add(p.id) : voted.delete(p.id); p.votes += on ? 1 : -1; render();
+    try { const r = await call(`/posts/${p.id}/vote`, { method: on ? 'POST' : 'DELETE' }); p.votes = r.votes; }
+    catch (e) { on ? voted.delete(p.id) : voted.add(p.id); p.votes += on ? -1 : 1; }
+    render();
+  });
+
+  const open = btn('bd-open'); open.setAttribute('aria-expanded', p.id === openId); open.setAttribute('aria-controls', `d-${p.id}`);
+  const title = el('div', 'bd-title');
+  if (adminKey && !p.admin_seen) title.append(el('i', 'bd-unseen'));
+  title.append(el('span', null, (p.hidden ? '[숨김] ' : '') + p.title));
+  const meta = el('div', 'bd-meta');
+  const kind = el('span', 'bd-kind', KIND[p.type]); kind.dataset.t = p.type;
+  meta.append(st(p.status), kind);
+  if (p.comments) { const c = el('span', 'ico'); c.append(svg(ICON.chat), document.createTextNode(p.comments)); c.title = `댓글 ${p.comments}`; meta.append(c); }
+  if (p.images.length) { const c = el('span', 'ico'); c.append(svg(ICON.pic), document.createTextNode(p.images.length)); c.title = `스크린샷 ${p.images.length}`; meta.append(c); }
+  meta.append(time(p.created_at));
+  open.append(title, meta);
+  open.addEventListener('click', () => toggle(p.id));
+  head.append(vote, open);
+
+  const detail = el('div', 'bd-detail'); detail.id = `d-${p.id}`;
+  if (p.id === openId) fillDetail(detail, p);
+  li.append(head, detail);
+  return li;
+}
+
+function fillDetail(box, p) {
+  const key = mine.posts[p.id];
+  if (editing.has(p.id)) {
+    const ed = el('div', 'bd-edit');
+    const t = el('input', 'fld'); t.value = p.title; t.maxLength = 120; t.setAttribute('aria-label', '제목');
+    const b = el('textarea', 'fld'); b.value = p.body; b.maxLength = 4000; b.setAttribute('aria-label', '내용');
+    const note = el('span', 'bd-msg');
+    const acts = el('div', 'bd-actions');
+    const ok = btn('dl', '저장', async () => {
+      ok.disabled = true;
+      try { const r = await call(`/posts/${p.id}`, { method: 'PATCH', key, json: { title: t.value, body: b.value } }); Object.assign(p, r.post); editing.delete(p.id); render(); }
+      catch (e) { note.textContent = e.message; note.dataset.err = ''; ok.disabled = false; }
+    });
+    acts.append(ok, btn('bd-link', '취소', () => { editing.delete(p.id); render(); }), note);
+    ed.append(t, b, acts); box.append(ed);
+  } else {
+    box.append(el('p', 'bd-text', p.body));
+  }
+  const env = [p.app_version && `Glide ${p.app_version}`, p.os_version && `macOS ${p.os_version}`].filter(Boolean);
+  if (env.length) { const e = el('div', 'bd-env'); env.forEach(x => e.append(el('span', null, x))); box.append(e); }
+  if (p.images.length) {
+    const shots = el('div', 'bd-shots');
+    for (const i of p.images) {
+      const b = btn('bd-shot'); b.setAttribute('aria-label', '스크린샷 크게 보기');
+      const img = el('img'); img.src = imgUrl(i); img.alt = ''; img.loading = 'lazy';
+      b.append(img); b.addEventListener('click', () => lightbox(img.src)); shots.append(b);
+    }
+    box.append(shots);
+  }
+
+  const tools = el('div', 'bd-tools');
+  const copy = btn('bd-link', '링크 복사', async () => {
+    const url = `${location.origin}${location.pathname}#p-${p.id}`;
+    try { await navigator.clipboard.writeText(url); flash(copy, '복사했습니다'); } catch (e) { prompt('글 주소', url); }
+  });
+  tools.append(copy);
+  if (key && !editing.has(p.id)) {
+    tools.append(btn('bd-link', '고치기', () => { editing.add(p.id); render(); }));
+    tools.append(btn('bd-link danger', '지우기', () => removePost(p, key)));
+  }
+  box.append(tools);
+  if (adminKey) box.append(adminRow(p));
+
+  const thread = el('div', 'bd-thread');
+  const items = threads.get(p.id);
+  if (!items) { thread.append(el('div', 'bd-ev', '댓글을 불러오는 중')); }
+  else for (const c of items) thread.append(c.kind === 'status' ? statusEvent(c) : comment(p, c));
+  if (thread.childElementCount) box.append(thread);
+  box.append(replyBox(p));
+}
+
+function statusEvent(c) {
+  const row = el('div', 'bd-c bd-ev'); row.dataset.s = c.body;
+  row.append(st(c.body, STATUS_EV[c.body] || c.body), time(c.created_at));
+  return row;
+}
+function comment(p, c) {
+  const row = el('div', 'bd-c');
+  const who = el('div', 'who');
+  if (c.is_admin) { row.dataset.admin = ''; who.append(svg(ICON.mark), document.createTextNode('Glide')); }
+  else who.append(document.createTextNode(mine.comments[c.id] ? '나' : '방문자'));
+  who.append(time(c.created_at));
+  const key = mine.comments[c.id];
+  if (key || adminKey) who.append(btn('bd-link danger', '지우기', async () => {
+    if (!confirm('이 댓글을 지울까요?')) return;
+    try { await call(`/comments/${c.id}`, { method: 'DELETE', key }); delete mine.comments[c.id]; save('glide-feedback-mine', mine); await loadThread(p.id); render(); } catch (e) { alert(e.message); }
+  }));
+  row.append(who, el('p', 'bd-text', c.body));
+  return row;
+}
+function replyBox(p) {
+  const box = el('form', 'bd-reply'); box.noValidate = true;
+  const ta = el('textarea', 'fld'); ta.maxLength = 2000; ta.placeholder = adminKey ? 'Glide로 답하기' : '댓글 달기'; ta.setAttribute('aria-label', '댓글');
+  ta.value = drafts.get(p.id) || ''; ta.addEventListener('input', () => drafts.set(p.id, ta.value));
+  const hp = el('input', 'bd-hp'); hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true');
+  const note = el('span', 'bd-msg');
+  const send = el('button', 'dl', adminKey ? '답하기' : '댓글 달기'); send.type = 'submit';
+  const acts = el('div', 'bd-actions'); acts.append(send, note);
+  box.append(ta, hp, acts);
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) box.requestSubmit(); });
+  box.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (ta.value.trim().length < 2) { note.textContent = '댓글을 적어 주세요.'; note.dataset.err = ''; return; }
+    send.disabled = true;
+    try {
+      const r = await call(`/posts/${p.id}/comments`, { method: 'POST', json: { body: ta.value, website: hp.value } });
+      if (r.id) { mine.comments[r.id] = r.editKey; save('glide-feedback-mine', mine); }
+      drafts.delete(p.id); p.comments++;
+      await loadThread(p.id); render();
+    } catch (err) { note.textContent = err.message; note.dataset.err = ''; send.disabled = false; }
+  });
+  return box;
+}
+function adminRow(p) {
+  const row = el('div', 'bd-adm');
+  const seg = el('div', 'bd-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', '상태');
+  for (const [k, v] of Object.entries(STATUS)) {
+    const b = btn('bst', v, () => admin(p, { status: k })); b.dataset.s = k; b.setAttribute('aria-pressed', p.status === k); seg.append(b);
+  }
+  row.append(seg);
+  if (p.issue_number) { const a = el('a', 'bd-link', `이슈 #${p.issue_number}`); a.href = `https://github.com/Nedian0Brien/Glide/issues/${p.issue_number}`; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
+  if (p.contact) row.append(el('span', 'contact', p.contact));
+  row.append(btn('bd-link', p.hidden ? '보이기' : '숨기기', () => admin(p, { hidden: !p.hidden })));
+  row.append(btn('bd-link danger', '지우기', () => removePost(p)));
+  return row;
+}
+async function admin(p, body) {
+  try { const r = await call(`/posts/${p.id}`, { method: 'PATCH', json: body }); Object.assign(p, r.post); await loadThread(p.id); render(); }
+  catch (e) { alert(e.message); }
+}
+async function removePost(p, key) {
+  if (!confirm('이 글을 지울까요? 댓글과 스크린샷도 함께 사라집니다.')) return;
+  try { await call(`/posts/${p.id}`, { method: 'DELETE', key }); delete mine.posts[p.id]; save('glide-feedback-mine', mine); posts = posts.filter(x => x.id !== p.id); openId = null; history.replaceState(null, '', location.pathname + '#board'); render(); }
+  catch (e) { alert(e.message); }
+}
+
+async function toggle(id, scroll = false) {
+  openId = openId === id ? null : id;
+  history.replaceState(null, '', location.pathname + (openId ? `#p-${openId}` : '#board'));
   render();
-});
+  if (!openId) return;
+  const p = posts.find(x => x.id === id);
+  if (scroll) document.getElementById(`p-${id}`)?.scrollIntoView({ block: 'start' });
+  if (adminKey && p && !p.admin_seen) { p.admin_seen = 1; call(`/posts/${id}`, { method: 'PATCH', json: { seen: true } }).catch(() => {}); }
+  try { await loadThread(id); } catch (e) { threads.set(id, []); }
+  if (openId === id) render();
+}
+function openFromHash() {
+  const m = location.hash.match(/^#p-(\d+)$/); if (!m) return;
+  const id = Number(m[1]);
+  if (!posts.some(p => p.id === id)) return;
+  openId = null; setView({ type: 'all', status: 'all', q: '' }, false); $('[data-q]', sec).value = '';
+  toggle(id, true);
+}
+function lightbox(src) { const d = $('[data-lb]', sec); $('img', d).src = src; d.showModal(); }
+$('[data-lb]', sec).addEventListener('click', e => e.currentTarget.close());
+
+/* 거르기·정렬·더 보기 */
+function setView(next, draw = true) {
+  Object.assign(view, next); limit = PAGE;
+  for (const f of ['type', 'status']) sec.querySelectorAll(`[data-facet="${f}"] button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view[f]));
+  sec.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === view.sort));
+  if (draw) render();
+}
+sec.querySelectorAll('[data-facet]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView({ [g.dataset.facet]: b.dataset.v }); }));
+sec.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => setView({ sort: b.dataset.sort })));
+let qTimer; $('[data-q]', sec).addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => setView({ q: e.target.value.trim() }), 150); });
+$('[data-more] button', sec).addEventListener('click', () => { limit += PAGE; render(); });
 
 /* 글쓰기 */
-function setType(t) {
-  form.dataset.type = t;
-  form.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === t));
-  F.body.placeholder = PH[t];
-}
+const pics = []; // { id, kind, url, busy, err }
+function setType(t) { form.dataset.type = t; form.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === t)); F.body.placeholder = PH[t]; }
 setType('bug');
 form.querySelector('.bd-seg').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) setType(b.dataset.t); });
-$('[data-new]', sec).addEventListener('click', () => { form.classList.add('open'); F.title.focus(); });
-$('[data-cancel]', sec).addEventListener('click', () => { form.classList.remove('open'); msg.textContent = ''; });
+function openForm(title = '') { form.classList.add('open'); if (title) F.title.value = title; similar(); F.title.focus(); form.scrollIntoView({ block: 'nearest' }); }
+function closeForm() { form.classList.remove('open'); msg.textContent = ''; }
+$('[data-new]', sec).addEventListener('click', () => openForm());
+$('[data-cancel]', sec).addEventListener('click', closeForm);
+
+function similar() {
+  const box = $('[data-similar]', sec), g = grams(F.title.value);
+  const hits = g.size < 3 ? [] : posts.map(p => [likeness(g, grams(p.title)), p]).filter(([s]) => s >= .3).sort((a, b) => b[0] - a[0]).slice(0, 3);
+  box.hidden = !hits.length;
+  box.replaceChildren(...(hits.length ? [el('b', null, '이미 올라온 글')] : []), ...hits.map(([, p]) => {
+    const b = btn(null, null, () => { closeForm(); openFromHashId(p.id); });
+    b.append(el('span', 'v', `▲ ${p.votes}`), el('span', 't', p.title), st(p.status));
+    return b;
+  }));
+}
+function openFromHashId(id) { history.replaceState(null, '', `${location.pathname}#p-${id}`); openFromHash(); }
+let sTimer; F.title.addEventListener('input', () => { clearTimeout(sTimer); sTimer = setTimeout(similar, 120); });
+
+/* 스크린샷: 브라우저에서 2400px 이하로 다시 그려 올린다. 다시 그리면 위치 같은 메타데이터가 빠진다. */
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const png = await new Promise(r => c.toBlob(r, 'image/png'));
+  if (png && png.size <= 2.5e6) return png;
+  return new Promise(r => c.toBlob(r, 'image/jpeg', .88));
+}
+function drawPics() {
+  const wrap = $('[data-pics]', sec), add = $('[data-add]', sec);
+  wrap.querySelectorAll('.bd-pic').forEach(n => n.remove());
+  for (const pic of pics) {
+    const box = el('div', 'bd-pic'); if (pic.busy) box.dataset.busy = ''; if (pic.err) { box.dataset.err = ''; box.title = pic.err; }
+    const img = el('img'); img.src = pic.url; img.alt = '';
+    const x = btn('x'); x.setAttribute('aria-label', '스크린샷 빼기'); x.append(svg(ICON.x));
+    x.addEventListener('click', () => { pics.splice(pics.indexOf(pic), 1); URL.revokeObjectURL(pic.url); drawPics(); });
+    box.append(img, x); wrap.insertBefore(box, add);
+  }
+  add.hidden = pics.length >= MAX_PICS;
+}
+async function addFiles(files) {
+  for (const file of [...files].filter(f => f.type.startsWith('image/'))) {
+    if (pics.length >= MAX_PICS) break;
+    const pic = { url: URL.createObjectURL(file), busy: true };
+    pics.push(pic); drawPics();
+    try {
+      const blob = await shrink(file);
+      const r = await call('/uploads', { method: 'POST', body: blob });
+      Object.assign(pic, { id: r.id, kind: r.kind });
+    } catch (e) { pic.err = e.message || '올리지 못했습니다.'; }
+    pic.busy = false; drawPics();
+  }
+}
+const fileInput = $('[data-file]', sec);
+$('[data-add]', sec).addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value = ''; });
+form.addEventListener('paste', e => { const files = [...e.clipboardData.files]; if (files.length) { e.preventDefault(); addFiles(files); } });
+form.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); form.classList.add('drop'); } });
+form.addEventListener('dragleave', e => { if (!form.contains(e.relatedTarget)) form.classList.remove('drop'); });
+form.addEventListener('drop', e => { e.preventDefault(); form.classList.remove('drop'); addFiles(e.dataTransfer.files); });
+
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  const f = form, btn = f.querySelector('[type="submit"]');
-  if (F.title.value.trim().length < 2 || F.body.value.trim().length < 5) { msg.textContent = '제목과 내용을 적어 주세요.'; msg.dataset.err = ''; return; }
-  btn.disabled = true; msg.textContent = ''; delete msg.dataset.err;
+  const send = form.querySelector('[type="submit"]');
+  const fail = t => { msg.textContent = t; msg.dataset.err = ''; };
+  if (F.title.value.trim().length < 2 || F.body.value.trim().length < 5) return fail('제목과 내용을 적어 주세요.');
+  if (pics.some(p => p.busy)) return fail('스크린샷을 올리는 중입니다.');
+  send.disabled = true; msg.textContent = ''; delete msg.dataset.err;
   try {
-    const r = await call(API, { method: 'POST', body: { type: f.dataset.type, title: F.title.value, body: F.body.value, appVersion: F.appVersion.value, osVersion: F.osVersion.value, contact: F.contact.value, website: F.website.value } });
-    F.title.value = ''; F.body.value = ''; F.contact.value = '';
-    f.classList.remove('open');
-    filter = 'all'; sec.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === 'all'));
-    openId = r.id || null;
+    const r = await call('/posts', { method: 'POST', json: {
+      type: form.dataset.type, title: F.title.value, body: F.body.value, appVersion: F.appVersion.value, osVersion: F.osVersion.value,
+      contact: F.contact.value, website: F.website.value, images: pics.filter(p => p.id).map(p => p.id),
+    } });
+    if (r.id) { mine.posts[r.id] = r.editKey; save('glide-feedback-mine', mine); }
+    F.title.value = ''; F.body.value = ''; F.contact.value = ''; pics.splice(0).forEach(p => URL.revokeObjectURL(p.url)); drawPics();
+    closeForm(); setView({ type: 'all', status: 'all', q: '', sort: 'new' }, false); $('[data-q]', sec).value = '';
     await load();
-  } catch (err) { msg.textContent = err.message; msg.dataset.err = ''; }
-  finally { btn.disabled = false; }
+    if (r.id) { openId = null; toggle(r.id, true); }
+  } catch (err) { fail(err.message); }
+  finally { send.disabled = false; }
 });
 
 /* 관리: 주소 끝에 #admin을 붙이면 관리 키 칸이 열린다. 키는 이 브라우저에만 저장한다. */
 const login = $('[data-admin-login]', sec);
-function showLogin() { if (location.hash === '#admin' && !adminKey) { login.hidden = false; sec.scrollIntoView(); } }
+function setAdmin(key) {
+  adminKey = key; save('glide-feedback-admin', key || null);
+  $('[data-adminbar]', sec).hidden = !key;
+}
+function showLogin() { if (location.hash === '#admin' && !adminKey) { login.hidden = false; sec.scrollIntoView(); login.querySelector('input').focus(); } }
 login.addEventListener('submit', async e => {
   e.preventDefault();
-  adminKey = login.querySelector('input').value.trim();
-  try { await call(API + '?admin=1', { admin: true }); try { localStorage.setItem('glide-feedback-admin', adminKey); } catch (_) {} login.hidden = true; history.replaceState(null, '', location.pathname + '#board'); load(); }
-  catch (err) { adminKey = ''; login.querySelector('input').value = ''; login.querySelector('input').placeholder = '관리 키가 맞지 않습니다'; }
+  const input = login.querySelector('input');
+  adminKey = input.value.trim();
+  try { await call('/posts?admin=1'); setAdmin(adminKey); login.hidden = true; input.value = ''; history.replaceState(null, '', location.pathname + '#board'); threads.clear(); load(); }
+  catch (err) { adminKey = ''; input.value = ''; input.placeholder = '관리 키가 맞지 않습니다'; }
 });
-addEventListener('hashchange', showLogin);
+$('[data-logout]', sec).addEventListener('click', () => { setAdmin(''); threads.clear(); load(); });
+addEventListener('hashchange', () => { showLogin(); openFromHash(); });
+
+setAdmin(adminKey);
 showLogin();
 load();
 })();
