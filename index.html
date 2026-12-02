@@ -421,6 +421,30 @@ textarea.fld { min-height: 150px; resize: vertical; }
 
 @media (prefers-reduced-motion: reduce) { .bd-vote, .bd-vote svg, .bd-pic[data-busy]::after { transition: none; animation: none; } }
 
+/* 모션(board.js의 play·resize·slider). 색 변화는 160ms, 미끄러지는 선택 바탕은 240ms. */
+.bd-facet button, .bd-link, .bd-sort button, .bd-seg button, .bd-open .bd-title span { transition: color .16s; }
+.bd-tool, .bd-similar button { transition: background-color .16s, color .16s; }
+.bd-more button { transition: border-color .16s; }
+.has-ind { position: relative; isolation: isolate; }
+.seg-ind { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 7px; z-index: -1; transition: transform .24s cubic-bezier(.2,.8,.2,1), width .24s cubic-bezier(.2,.8,.2,1); }
+.bd-seg .seg-ind { background: var(--btn); }
+.bd-sort .seg-ind { background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--line); }
+.has-ind button[aria-pressed="true"] { background: none; box-shadow: none; }
+.bd-skel { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.bd-skel i { display: block; border-radius: 6px; background: linear-gradient(90deg, var(--bg2) 30%, color-mix(in oklab, var(--bg2) 45%, var(--card)) 50%, var(--bg2) 70%) 0 0 / 300% 100%; animation: bd-shimmer 1.5s linear infinite; }
+.bd-skel .v { height: 54px; border-radius: 10px; }
+.bd-skel .t { height: 14px; width: 62%; margin-bottom: 10px; }
+.bd-skel .m { height: 10px; width: 28%; }
+.bd-skel:nth-child(2) .t { width: 48%; } .bd-skel:nth-child(3) .t { width: 70%; } .bd-skel:nth-child(4) .t { width: 40%; }
+@keyframes bd-shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+.bd-lb[open]::backdrop { animation: bd-fade .3s cubic-bezier(.2,.8,.2,1); }
+.bd-lb.closing::backdrop { animation: bd-fade .24s cubic-bezier(.4,0,1,1) reverse forwards; }
+@keyframes bd-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .seg-ind, .bd-facet button, .bd-link, .bd-sort button, .bd-seg button, .bd-tool { transition: none; }
+  .bd-skel i, .bd-lb[open]::backdrop, .bd-lb.closing::backdrop { animation: none; }
+}
+
 footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(safe-area-inset-bottom, 0px)); color: var(--faint); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; }
 
 /* 설치 그림 */
@@ -578,7 +602,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
         </div>
       </form>
       <div class="bd-top"><span class="bd-count" data-count></span><div class="bd-sort" role="group" aria-label="정렬"><button type="button" data-sort="new" aria-pressed="true">최신</button><button type="button" data-sort="top" aria-pressed="false">공감순</button></div></div>
-      <div class="bd-list" data-list aria-live="polite"><div class="bd-empty">불러오는 중</div></div>
+      <div class="bd-list" data-list aria-live="polite" aria-busy="true"><div class="bd-skel"><i class="v"></i><div><i class="t"></i><i class="m"></i></div></div><div class="bd-skel"><i class="v"></i><div><i class="t"></i><i class="m"></i></div></div><div class="bd-skel"><i class="v"></i><div><i class="t"></i><i class="m"></i></div></div><div class="bd-skel"><i class="v"></i><div><i class="t"></i><i class="m"></i></div></div></div>
       <div class="bd-more" data-more hidden><button type="button">더 보기</button></div>
     </div>
     <dialog class="bd-lb" data-lb><img alt=""></dialog>
@@ -893,6 +917,49 @@ async function call(path, opt = {}) {
   if (!r.ok) throw Object.assign(new Error(data.error || '요청을 처리하지 못했습니다. 잠시 뒤에 다시 해 주세요.'), { status: r.status });
   return data;
 }
+/* 모션: 사람의 동작에 답할 때만 움직인다. 시스템의 동작 줄이기 설정이면 모두 끈다.
+   시간은 빠름 160ms(색·작은 변화), 보통 240ms(등장·선택), 느림 340ms(높이·자리 이동) 세 가지만 쓴다. */
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
+const EASE = 'cubic-bezier(.2,.8,.2,1)', EASE_IN = 'cubic-bezier(.4,0,1,1)', SPRING = 'cubic-bezier(.3,1.5,.5,1)';
+const T = { fast: 160, base: 240, slow: 340 };
+const smooth = () => (REDUCE.matches ? 'auto' : 'smooth');
+// 키프레임이 하나면 그 값에서 지금의 CSS 값으로 돌아온다.
+function play(node, frames, opt = {}) {
+  if (!node || REDUCE.matches || !node.animate) return Promise.resolve();
+  return node.animate(frames, { duration: T.base, easing: EASE, ...opt }).finished.catch(() => {});
+}
+// 높이를 바꾸며 열고 닫는다. 아래 내용은 함께 밀려난다.
+function resize(node, from, to, opt = {}, extraFrom = {}, extraTo = {}) {
+  if (!node || REDUCE.matches || from === to) return Promise.resolve();
+  node.style.overflow = 'hidden';
+  // 높이 0 쪽은 위아래 안쪽 여백도 0이어야 끝에서 튀지 않는다.
+  const flat = { paddingTop: '0px', paddingBottom: '0px' };
+  if (from === 0) extraFrom = { ...flat, ...extraFrom };
+  if (to === 0) extraTo = { ...flat, ...extraTo };
+  const fade = opt.fade ? [{ opacity: from < to ? 0 : 1 }, { opacity: from < to ? 1 : 0 }] : [{}, {}];
+  return play(node, [{ height: `${from}px`, ...fade[0], ...extraFrom }, { height: `${to}px`, ...fade[1], ...extraTo }], { duration: T.slow, ...opt })
+    .then(() => { node.style.overflow = ''; });
+}
+function tint(alpha) {
+  const hex = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().replace('#', '');
+  const n = parseInt(hex.length === 3 ? hex.replace(/./g, c => c + c) : hex, 16);
+  return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${alpha})`;
+}
+// 버그·개선, 최신·공감순 묶음: 고른 쪽 바탕이 미끄러져 간다.
+function slider(group) {
+  const ind = el('i', 'seg-ind'); ind.setAttribute('aria-hidden', 'true');
+  group.prepend(ind); group.classList.add('has-ind');
+  let ready = false;
+  return () => {
+    const b = group.querySelector('[aria-pressed="true"]');
+    if (!b || !group.offsetWidth) return;
+    ind.style.transition = ready ? '' : 'none';
+    ind.style.width = `${b.offsetWidth}px`;
+    ind.style.transform = `translateX(${b.offsetLeft}px)`;
+    if (!ready) { void ind.offsetWidth; ind.style.transition = ''; ready = true; }
+  };
+}
+
 function flash(node, text, ms = 1600) { const old = node.textContent; node.textContent = text; setTimeout(() => { node.textContent = old; }, ms); }
 
 /* 비슷한 글: 두 글자씩 끊어 겹치는 비율로 잰다(한국어는 띄어쓰기가 들쭉날쭉해서 단어보다 낫다). */
@@ -935,7 +1002,12 @@ function counts() {
   const unseen = adminKey ? posts.filter(p => !p.admin_seen).length : 0;
   $('[data-unseen]', sec).textContent = unseen ? `새 글 ${unseen}` : '';
 }
-function render() {
+let bump = null, fresh = null; // bump: 방금 누른 공감, fresh: 방금 생긴 글·댓글
+function render({ flip = true } = {}) {
+  const before = new Map();
+  if (flip) list.querySelectorAll('.bd-item').forEach(n => before.set(n.dataset.id, n.getBoundingClientRect().top));
+  const first = !!list.querySelector('.bd-skel');
+  list.removeAttribute('aria-busy');
   counts();
   const all = posts.filter(matches);
   const sorted = view.sort === 'top' ? [...all].sort((a, b) => b.votes - a.votes || b.id - a.id) : all;
@@ -944,6 +1016,23 @@ function render() {
   $('[data-more]', sec).hidden = shown.length >= sorted.length;
   if (!shown.length) { list.replaceChildren(empty()); return; }
   list.replaceChildren(...shown.map(item));
+  if (first) {
+    list.querySelectorAll('.bd-item').forEach((n, i) => play(n, [{ opacity: 0, transform: 'translateY(6px)' }], { delay: Math.min(i, 8) * 28, fill: 'backwards' }));
+  } else if (before.size) {
+    list.querySelectorAll('.bd-item').forEach(n => {
+      const was = before.get(n.dataset.id), now = n.getBoundingClientRect().top;
+      if (was == null) play(n, [{ opacity: 0, transform: 'translateY(6px)' }]);
+      else if (Math.abs(was - now) > 1) play(n, [{ transform: `translateY(${was - now}px)` }], { duration: T.slow });
+    });
+  }
+}
+// 펼친 글을 다시 그릴 때 높이 차이를 이어서 보여 준다(댓글이 늘거나 상태가 바뀔 때).
+function renderKeep(id) {
+  const old = document.getElementById(`d-${id}`), h = old ? old.offsetHeight : null;
+  render({ flip: false });
+  fresh = null;
+  const now = document.getElementById(`d-${id}`);
+  if (now && h != null) resize(now, h, now.offsetHeight, { duration: T.base });
 }
 function empty() {
   const box = el('div', 'bd-empty');
@@ -962,12 +1051,22 @@ function item(p) {
   vote.setAttribute('aria-label', `${p.type === 'bug' ? '나도 겪어요' : '나도 원해요'} ${p.votes}`);
   vote.title = p.type === 'bug' ? '나도 겪어요' : '나도 원해요';
   vote.append(svg(ICON.up), el('span', null, p.votes));
+  if (bump && bump.id === p.id) {
+    const dir = bump.dir;
+    requestAnimationFrame(() => {
+      play(vote, [{ transform: 'scale(.92)' }], { duration: T.slow, easing: SPRING });
+      play(vote.firstChild, [{ transform: dir > 0 ? 'translateY(-5px) scale(1.3)' : 'translateY(3px) scale(.8)' }], { duration: T.slow, easing: SPRING });
+      play(vote.lastChild, [{ transform: `translateY(${dir * 9}px)`, opacity: 0 }], { duration: T.base });
+    });
+  }
   vote.addEventListener('click', async () => {
     const on = !voted.has(p.id);
-    on ? voted.add(p.id) : voted.delete(p.id); p.votes += on ? 1 : -1; render();
-    try { const r = await call(`/posts/${p.id}/vote`, { method: on ? 'POST' : 'DELETE' }); p.votes = r.votes; }
-    catch (e) { on ? voted.delete(p.id) : voted.add(p.id); p.votes += on ? -1 : 1; }
-    render();
+    on ? voted.add(p.id) : voted.delete(p.id); p.votes += on ? 1 : -1;
+    bump = { id: p.id, dir: on ? 1 : -1 }; render(); bump = null;
+    try {
+      const r = await call(`/posts/${p.id}/vote`, { method: on ? 'POST' : 'DELETE' });
+      if (r.votes !== p.votes) { p.votes = r.votes; render({ flip: view.sort === 'top' }); }
+    } catch (e) { on ? voted.delete(p.id) : voted.add(p.id); p.votes += on ? -1 : 1; render({ flip: view.sort === 'top' }); }
   });
 
   const open = btn('bd-open'); open.setAttribute('aria-expanded', p.id === openId); open.setAttribute('aria-controls', `d-${p.id}`);
@@ -1015,7 +1114,7 @@ function fillDetail(box, p) {
     for (const i of p.images) {
       const b = btn('bd-shot'); b.setAttribute('aria-label', '스크린샷 크게 보기');
       const img = el('img'); img.src = imgUrl(i); img.alt = ''; img.loading = 'lazy';
-      b.append(img); b.addEventListener('click', () => lightbox(img.src)); shots.append(b);
+      b.append(img); b.addEventListener('click', () => lightbox(b)); shots.append(b);
     }
     box.append(shots);
   }
@@ -1055,9 +1154,10 @@ function comment(p, c) {
   const key = mine.comments[c.id];
   if (key || adminKey) who.append(btn('bd-link danger', '지우기', async () => {
     if (!confirm('이 댓글을 지울까요?')) return;
-    try { await call(`/comments/${c.id}`, { method: 'DELETE', key }); delete mine.comments[c.id]; save('glide-feedback-mine', mine); await loadThread(p.id); render(); } catch (e) { alert(e.message); }
+    try { await call(`/comments/${c.id}`, { method: 'DELETE', key }); delete mine.comments[c.id]; save('glide-feedback-mine', mine); await loadThread(p.id); renderKeep(p.id); } catch (e) { alert(e.message); }
   }));
   row.append(who, el('p', 'bd-text', c.body));
+  if (fresh && fresh.comment === c.id) requestAnimationFrame(() => play(row, [{ opacity: 0, transform: 'translateY(6px)' }], { duration: T.slow }));
   return row;
 }
 function replyBox(p) {
@@ -1078,7 +1178,7 @@ function replyBox(p) {
       const r = await call(`/posts/${p.id}/comments`, { method: 'POST', json: { body: ta.value, website: hp.value } });
       if (r.id) { mine.comments[r.id] = r.editKey; save('glide-feedback-mine', mine); }
       drafts.delete(p.id); p.comments++;
-      await loadThread(p.id); render();
+      await loadThread(p.id); fresh = { comment: r.id }; renderKeep(p.id);
     } catch (err) { note.textContent = err.message; note.dataset.err = ''; send.disabled = false; }
   });
   return box;
@@ -1097,25 +1197,48 @@ function adminRow(p) {
   return row;
 }
 async function admin(p, body) {
-  try { const r = await call(`/posts/${p.id}`, { method: 'PATCH', json: body }); Object.assign(p, r.post); await loadThread(p.id); render(); }
+  try {
+    const r = await call(`/posts/${p.id}`, { method: 'PATCH', json: body }); Object.assign(p, r.post); await loadThread(p.id); renderKeep(p.id);
+    if (body.status) { const evs = document.querySelectorAll(`#d-${p.id} .bd-ev`); play(evs[evs.length - 1], [{ opacity: 0, transform: 'translateY(6px)' }], { duration: T.slow }); }
+  }
   catch (e) { alert(e.message); }
 }
 async function removePost(p, key) {
   if (!confirm('이 글을 지울까요? 댓글과 스크린샷도 함께 사라집니다.')) return;
-  try { await call(`/posts/${p.id}`, { method: 'DELETE', key }); delete mine.posts[p.id]; save('glide-feedback-mine', mine); posts = posts.filter(x => x.id !== p.id); openId = null; history.replaceState(null, '', location.pathname + '#feedback'); render(); }
+  try { await call(`/posts/${p.id}`, { method: 'DELETE', key }); delete mine.posts[p.id]; save('glide-feedback-mine', mine); const node = document.getElementById(`p-${p.id}`);
+    if (node) await resize(node, node.offsetHeight, 0, { duration: T.base, easing: EASE_IN, fade: true });
+    posts = posts.filter(x => x.id !== p.id); openId = null; history.replaceState(null, '', location.pathname + '#feedback'); render({ flip: false }); }
   catch (e) { alert(e.message); }
 }
 
+function highlight(id) {
+  const li = document.getElementById(`p-${id}`), c = tint(.1), z = tint(0);
+  play(li, [
+    { backgroundColor: c, boxShadow: `0 0 0 10px ${c}`, borderRadius: '10px' },
+    { backgroundColor: c, boxShadow: `0 0 0 10px ${c}`, borderRadius: '10px', offset: .35 },
+    { backgroundColor: z, boxShadow: `0 0 0 10px ${z}`, borderRadius: '10px' },
+  ], { duration: 1800, easing: 'ease-out' });
+}
 async function toggle(id, scroll = false) {
-  openId = openId === id ? null : id;
+  const isNew = Boolean(fresh && fresh.post === id);
+  const prev = openId;
+  if (prev != null) { // 열린 글을 먼저 접는다
+    const d = document.getElementById(`d-${prev}`);
+    if (d) await resize(d, d.offsetHeight, 0, { duration: T.base, easing: EASE_IN, fade: true });
+  }
+  openId = prev === id ? null : id;
   history.replaceState(null, '', location.pathname + (openId ? `#p-${openId}` : '#feedback'));
-  render();
+  render({ flip: false });
+  fresh = null;
   if (!openId) return;
   const p = posts.find(x => x.id === id);
-  if (scroll) document.getElementById(`p-${id}`)?.scrollIntoView({ block: 'start' });
+  const d = document.getElementById(`d-${id}`);
+  if (scroll) document.getElementById(`p-${id}`)?.scrollIntoView({ block: 'start', behavior: smooth() });
+  if (d) resize(d, 0, d.offsetHeight, { fade: true });
   if (adminKey && p && !p.admin_seen) { p.admin_seen = 1; call(`/posts/${id}`, { method: 'PATCH', json: { seen: true } }).catch(() => {}); }
   try { await loadThread(id); } catch (e) { threads.set(id, []); }
-  if (openId === id) render();
+  if (openId === id) renderKeep(id);
+  if (isNew) highlight(id);
 }
 function openFromHash() {
   const m = location.hash.match(/^#p-(\d+)$/); if (!m) return;
@@ -1124,14 +1247,36 @@ function openFromHash() {
   openId = null; setView({ type: 'all', status: 'all', q: '' }, false); $('[data-q]', sec).value = '';
   toggle(id, true);
 }
-function lightbox(src) { const d = $('[data-lb]', sec); $('img', d).src = src; d.showModal(); }
-$('[data-lb]', sec).addEventListener('click', e => e.currentTarget.close());
+const lb = $('[data-lb]', sec), lbImg = $('img', lb);
+let lbFrom = null;
+function fromThumb(thumb) {
+  const a = thumb.getBoundingClientRect(), b = lbImg.getBoundingClientRect();
+  const s = a.height / b.height;
+  return `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px, ${a.top + a.height / 2 - (b.top + b.height / 2)}px) scale(${s})`;
+}
+async function lightbox(thumb) {
+  lbFrom = thumb; lbImg.src = thumb.querySelector('img').src;
+  lb.showModal();
+  try { await lbImg.decode(); } catch (e) {}
+  play(lbImg, [{ transform: fromThumb(thumb), borderRadius: `${8 / (thumb.offsetHeight / lbImg.offsetHeight)}px` }], { duration: T.slow });
+}
+async function closeLightbox() {
+  if (lb.classList.contains('closing')) return;
+  lb.classList.add('closing');
+  if (lbFrom && lbFrom.isConnected) await play(lbImg, [{ transform: 'none' }, { transform: fromThumb(lbFrom) }], { duration: T.base, fill: 'forwards' });
+  lb.close(); lb.classList.remove('closing');
+  lbImg.getAnimations().forEach(a => a.cancel());
+}
+lb.addEventListener('click', closeLightbox);
+lb.addEventListener('cancel', e => { e.preventDefault(); closeLightbox(); });
 
 /* 거르기·정렬·더 보기 */
+const moveSort = slider($('.bd-sort', sec));
 function setView(next, draw = true) {
   Object.assign(view, next); limit = PAGE;
   for (const f of ['type', 'status']) sec.querySelectorAll(`[data-facet="${f}"] button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view[f]));
   sec.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === view.sort));
+  moveSort();
   if (draw) render();
 }
 sec.querySelectorAll('[data-facet]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView({ [g.dataset.facet]: b.dataset.v }); }));
@@ -1141,20 +1286,38 @@ $('[data-more] button', sec).addEventListener('click', () => { limit += PAGE; re
 
 /* 글쓰기 */
 const pics = []; // { id, kind, url, busy, err }
-function setType(t) { form.dataset.type = t; form.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === t)); F.body.placeholder = PH[t]; }
+const moveType = slider(form.querySelector('.bd-seg'));
+function setType(t) { form.dataset.type = t; form.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === t)); F.body.placeholder = PH[t]; moveType(); }
 setType('bug');
 form.querySelector('.bd-seg').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) setType(b.dataset.t); });
-function openForm(title = '') { form.classList.add('open'); if (title) F.title.value = title; similar(); F.title.focus(); form.scrollIntoView({ block: 'nearest' }); }
-function closeForm() { form.classList.remove('open'); msg.textContent = ''; }
+function openForm(title = '') {
+  const was = form.classList.contains('open');
+  form.classList.add('open');
+  if (title) F.title.value = title;
+  moveType(); similar();
+  if (!was) {
+    resize(form, 0, form.offsetHeight, {}, { marginBottom: '0px' }, { marginBottom: '24px' });
+    play($('.bd-compose', form), [{ opacity: 0, transform: 'translateY(-10px) scale(.985)' }], { duration: T.slow });
+  }
+  F.title.focus({ preventScroll: true });
+  form.scrollIntoView({ block: 'nearest', behavior: smooth() });
+}
+async function closeForm() {
+  if (!form.classList.contains('open')) return;
+  await resize(form, form.offsetHeight, 0, { duration: T.base, easing: EASE_IN, fade: true }, { marginBottom: '24px' }, { marginBottom: '0px' });
+  form.classList.remove('open'); msg.textContent = '';
+}
 $('[data-new]', sec).addEventListener('click', () => openForm());
 $('[data-cancel]', sec).addEventListener('click', closeForm);
 
 function similar() {
   const box = $('[data-similar]', sec), g = grams(F.title.value);
   const hits = g.size < 3 ? [] : posts.map(p => [likeness(g, grams(p.title)), p]).filter(([s]) => s >= .3).sort((a, b) => b[0] - a[0]).slice(0, 3);
+  const appear = box.hidden && hits.length;
   box.hidden = !hits.length;
+  if (appear) play(box, [{ opacity: 0, transform: 'translateY(-4px)' }]);
   box.replaceChildren(...(hits.length ? [el('b', null, '이미 올라온 글')] : []), ...hits.map(([, p]) => {
-    const b = btn(null, null, () => { closeForm(); openFromHashId(p.id); });
+    const b = btn(null, null, async () => { await closeForm(); openFromHashId(p.id); });
     b.append(el('span', 'v', `▲ ${p.votes}`), el('span', 't', p.title), st(p.status));
     return b;
   }));
@@ -1172,17 +1335,28 @@ async function shrink(file) {
   if (png && png.size <= 2.5e6) return png;
   return new Promise(r => c.toBlob(r, 'image/jpeg', .88));
 }
+function picNode(pic) {
+  const box = el('div', 'bd-pic');
+  const img = el('img'); img.src = pic.url; img.alt = '';
+  const x = btn('x'); x.setAttribute('aria-label', '스크린샷 빼기'); x.append(svg(ICON.x));
+  x.addEventListener('click', async () => {
+    await play(box, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.88)' }], { duration: T.fast, easing: EASE_IN, fill: 'forwards' });
+    pics.splice(pics.indexOf(pic), 1); URL.revokeObjectURL(pic.url); drawPics();
+  });
+  box.append(img, x);
+  play(box, [{ opacity: 0, transform: 'scale(.88)' }], { easing: SPRING, duration: T.slow });
+  return box;
+}
 function drawPics() {
   const wrap = $('[data-pics]', sec);
-  wrap.replaceChildren(...pics.map(pic => {
-    const box = el('div', 'bd-pic'); if (pic.busy) box.dataset.busy = ''; if (pic.err) { box.dataset.err = ''; box.title = pic.err; }
-    const img = el('img'); img.src = pic.url; img.alt = '';
-    const x = btn('x'); x.setAttribute('aria-label', '스크린샷 빼기'); x.append(svg(ICON.x));
-    x.addEventListener('click', () => { pics.splice(pics.indexOf(pic), 1); URL.revokeObjectURL(pic.url); drawPics(); });
-    box.append(img, x);
-    return box;
-  }));
   wrap.hidden = !pics.length;
+  wrap.replaceChildren(...pics.map(pic => {
+    pic.node ||= picNode(pic);
+    pic.node.toggleAttribute('data-busy', Boolean(pic.busy));
+    pic.node.toggleAttribute('data-err', Boolean(pic.err));
+    pic.node.title = pic.err || '';
+    return pic.node;
+  }));
   $('[data-add]', sec).disabled = pics.length >= MAX_PICS;
 }
 async function addFiles(files) {
@@ -1210,7 +1384,11 @@ form.addEventListener('submit', async e => {
   e.preventDefault();
   const send = form.querySelector('[type="submit"]');
   const fail = t => { msg.textContent = t; msg.dataset.err = ''; };
-  if (F.title.value.trim().length < 2 || F.body.value.trim().length < 5) return fail('제목과 내용을 적어 주세요.');
+  if (F.title.value.trim().length < 2 || F.body.value.trim().length < 5) {
+    play($('.bd-compose', form), [{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 360, easing: 'ease-in-out' });
+    (F.title.value.trim().length < 2 ? F.title : F.body).focus();
+    return fail('제목과 내용을 적어 주세요.');
+  }
   if (pics.some(p => p.busy)) return fail('스크린샷을 올리는 중입니다.');
   send.disabled = true; msg.textContent = ''; delete msg.dataset.err;
   try {
@@ -1220,9 +1398,9 @@ form.addEventListener('submit', async e => {
     } });
     if (r.id) { mine.posts[r.id] = r.editKey; save('glide-feedback-mine', mine); }
     F.title.value = ''; F.body.value = ''; F.contact.value = ''; pics.splice(0).forEach(p => URL.revokeObjectURL(p.url)); drawPics();
-    closeForm(); setView({ type: 'all', status: 'all', q: '', sort: 'new' }, false); $('[data-q]', sec).value = '';
+    await closeForm(); setView({ type: 'all', status: 'all', q: '', sort: 'new' }, false); $('[data-q]', sec).value = '';
     await load();
-    if (r.id) { openId = null; toggle(r.id, true); }
+    if (r.id) { openId = null; fresh = { post: r.id }; toggle(r.id, true); }
   } catch (err) { fail(err.message); }
   finally { send.disabled = false; }
 });
@@ -1244,7 +1422,10 @@ login.addEventListener('submit', async e => {
 $('[data-logout]', sec).addEventListener('click', () => { setAdmin(''); threads.clear(); load(); });
 addEventListener('hashchange', () => { showLogin(); openFromHash(); });
 
+addEventListener('resize', () => { moveSort(); moveType(); });
+REDUCE.addEventListener?.('change', () => { moveSort(); moveType(); });
 setAdmin(adminKey);
+moveSort();
 showLogin();
 load();
 })();
