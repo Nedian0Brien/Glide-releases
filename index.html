@@ -245,22 +245,24 @@ a { color: inherit; text-decoration: none; }
 .rn li strong { color: var(--fg); font-weight: 600; margin-right: 6px; }
 .rn li strong + * { color: inherit; }
 
-/* 버그·개선 게시판(server/feedback). 사용자 글은 textContent로만 넣는다.
+/* 피드백 게시판(server/feedback).
+   곡률: 면 16px, 높이 40px 조작 10px, 높이 32px 조작 8px. 묶음 안쪽 곡률은 바깥 곡률에서 여백을 뺀 값이다.
+   간격: 글쓰기 면의 안쪽 여백은 상하좌우 모두 20px이다. 사용자 글은 textContent로만 넣는다.
    목록 왼쪽의 공감 칸이 우선순위를 보여 주고, 글을 펼치면 본문·스크린샷·댓글 흐름이 이어진다. */
 .a-board { padding-block: 0 140px; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px 64px; align-items: start; }
 .bd-side { display: flex; flex-direction: column; gap: 26px; position: sticky; top: 24px; }
 .bd-search { position: relative; }
 .bd-search svg { position: absolute; left: 12px; top: 50%; width: 15px; height: 15px; margin-top: -7.5px; color: var(--faint); pointer-events: none; }
-.bd-search .fld { padding-left: 36px; }
+.bd-search .fld { height: 40px; padding-block: 0; padding-left: 36px; }
 .bd-facet { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
 .bd-facet button { display: flex; align-items: center; gap: 10px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--muted); font: 500 14px var(--sys); cursor: pointer; text-align: left; }
 .bd-facet button .n { margin-left: auto; font: 12px var(--mono); color: var(--faint); }
 .bd-facet button:hover, .bd-facet button[aria-pressed="true"] { color: var(--fg); }
 .bd-facet button[aria-pressed="true"] .n { color: var(--accent); }
-.bd-new { align-self: flex-start; height: 40px; padding: 0 16px; font-size: 14px; border: 0; cursor: pointer; }
+.bd-new { align-self: flex-start; height: 40px; padding: 0 16px 0 13px; border-radius: 10px; font-size: 14px; border: 0; cursor: pointer; }
 .bd-new svg { width: 15px; height: 15px; }
-.bd-admin { display: flex; gap: 6px; } .bd-admin[hidden] { display: none; } .bd-admin input { flex: 1; min-width: 0; }
-.bd-adminbar { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.bd-admin { display: flex; align-items: center; gap: 12px; } .bd-admin .fld { height: 40px; padding-block: 0; } .bd-admin[hidden] { display: none; } .bd-admin input { flex: 1; min-width: 0; }
+.bd-adminbar { display: flex; align-items: center; gap: 10px; height: 40px; font-size: 13px; color: var(--muted); padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .bd-adminbar[hidden] { display: none; }
 .bd-adminbar svg { width: 15px; height: 15px; fill: var(--accent); flex: 0 0 auto; }
 .bd-adminbar b { color: var(--fg); font-weight: 600; }
@@ -275,15 +277,15 @@ a { color: inherit; text-decoration: none; }
 
 .bd-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; }
 .bd-count { font: 12px var(--mono); color: var(--faint); }
-.bd-sort { display: inline-flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--bg2); }
-.bd-sort button { height: 28px; padding: 0 11px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 500 12.5px var(--sys); cursor: pointer; }
+.bd-sort { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--bg2); }
+.bd-sort button { height: 30px; padding: 0 11px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 500 12.5px var(--sys); cursor: pointer; }
 .bd-sort button[aria-pressed="true"] { background: var(--card); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--line); }
 
 .bd-list { border-top: 1px solid var(--line); }
 .bd-empty { padding: 34px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .bd-item { border-bottom: 1px solid var(--line); scroll-margin-top: 24px; }
 .bd-head { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 0; }
-.bd-vote { width: 50px; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); color: var(--muted); font: 600 14px var(--mono); cursor: pointer; transition: color .15s, border-color .15s, transform .15s; }
+.bd-vote { width: 50px; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--muted); font: 600 14px var(--mono); cursor: pointer; transition: color .15s, border-color .15s, transform .15s; }
 .bd-vote svg { width: 11px; height: 11px; transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
 .bd-vote:hover { color: var(--fg); border-color: color-mix(in oklab, var(--fg) 22%, transparent); }
 .bd-vote[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in oklab, var(--accent) 50%, transparent); background: color-mix(in oklab, var(--accent) 7%, var(--card)); }
@@ -307,7 +309,7 @@ a { color: inherit; text-decoration: none; }
 .bd-env { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .bd-env span { font: 12px var(--mono); color: var(--muted); padding: 3px 8px; border-radius: 6px; background: var(--bg2); }
 .bd-shots { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-.bd-shot { position: relative; height: 120px; max-width: 220px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg2); padding: 0; cursor: zoom-in; }
+.bd-shot { position: relative; height: 120px; max-width: 220px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg2); padding: 0; cursor: zoom-in; }
 .bd-shot img { display: block; height: 100%; width: auto; max-width: 220px; object-fit: cover; }
 .bd-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 18px; }
 .bd-link { border: 0; background: none; padding: 0; color: var(--muted); font: 500 13px var(--sys); cursor: pointer; text-decoration: none; }
@@ -315,8 +317,8 @@ a { color: inherit; text-decoration: none; }
 .bd-link.danger:hover { color: #d9534f; }
 
 /* 관리 줄 */
-.bd-adm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; padding: 12px 14px; border: 1px dashed color-mix(in oklab, var(--accent) 40%, var(--line)); border-radius: 12px; }
-.bd-seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.bd-adm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 16px; padding: 8px 16px 8px 8px; border: 1px dashed color-mix(in oklab, var(--accent) 40%, var(--line)); border-radius: 12px; }
+.bd-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--bg2); }
 .bd-seg button { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 500 13px var(--sys); cursor: pointer; }
 .bd-seg button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
 .bd-seg button.bst::before { margin-right: 0; }
@@ -356,20 +358,20 @@ textarea.fld { min-height: 150px; resize: vertical; }
 .bd-compose { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 1px 2px rgba(10,14,30,.04), 0 14px 34px rgba(10,14,30,.07); transition: border-color .15s, box-shadow .15s; }
 .bd-compose:focus-within { border-color: color-mix(in oklab, var(--accent) 40%, var(--line)); }
 .bd-form.drop .bd-compose { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 16%, transparent); }
-.bd-compose .bd-seg { align-self: flex-start; margin: 16px 20px 0; background: var(--bg2); border-color: transparent; }
+.bd-compose .bd-seg { align-self: flex-start; margin: 20px 20px 0; }
 .bd-in-title, .bd-in-body { display: block; width: 100%; border: 0; background: none; color: var(--fg); outline: none; }
-.bd-in-title { padding: 14px 20px 12px; font: 650 20px/1.35 var(--sys); letter-spacing: -.015em; }
-.bd-in-body { min-height: 190px; resize: vertical; padding: 14px 20px 16px; border-top: 1px solid var(--line); font: 15px/1.65 var(--sys); }
+.bd-in-title { padding: 16px 20px; font: 650 20px/28px var(--sys); letter-spacing: -.015em; }
+.bd-in-body { min-height: 180px; resize: vertical; padding: 16px 20px 20px; border-top: 1px solid var(--line); font: 15px/24px var(--sys); }
 .bd-in-title::placeholder, .bd-in-body::placeholder { color: var(--faint); }
-.bd-compose .bd-similar { margin: 0 20px 12px; }
-.bd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--line); }
-.bd-tool { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: 500 13px var(--sys); cursor: pointer; }
+.bd-compose .bd-similar { margin: 0 20px 16px; }
+.bd-bar { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-height: 48px; padding: 8px 20px; border-top: 1px solid var(--line); }
+.bd-tool { display: inline-flex; align-items: center; gap: 8px; height: 32px; margin-left: -10px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: 500 13px var(--sys); cursor: pointer; }
 .bd-tool svg { width: 16px; height: 16px; }
 .bd-tool:hover:not(:disabled) { background: var(--bg2); color: var(--fg); }
 .bd-tool:disabled { opacity: .4; cursor: default; }
-.bd-env-in { display: inline-flex; align-items: center; height: 32px; padding-left: 10px; border-radius: 8px; background: var(--bg2); font: 500 12.5px var(--sys); color: var(--muted); }
+.bd-env-in { display: inline-flex; align-items: center; height: 32px; padding-left: 10px; border-radius: 8px; background: var(--bg2); font: 500 12.5px/32px var(--sys); color: var(--muted); }
 .bd-bar .bd-env-in:first-of-type { margin-left: auto; }
-.bd-env-in input { width: 66px; height: 100%; padding: 0 10px 0 7px; border: 0; background: none; color: var(--fg); font: 12.5px var(--mono); outline: none; }
+.bd-env-in input { width: 64px; height: 100%; padding: 0 10px 0 6px; border: 0; background: none; color: var(--fg); font: 12.5px/32px var(--mono); outline: none; }
 .bd-env-in input::placeholder { color: var(--faint); }
 .bd-env-in:focus-within { box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 45%, transparent); }
 .bd-foot { display: flex; align-items: center; gap: 16px; }
@@ -379,7 +381,7 @@ textarea.fld { min-height: 150px; resize: vertical; }
 .bd-contact input::placeholder { color: var(--faint); }
 .bd-contact:focus-within { border-color: color-mix(in oklab, var(--accent) 55%, transparent); color: var(--muted); }
 .bd-foot .bd-msg { flex: 1; text-align: right; }
-.bd-foot .dl { height: 40px; font-size: 14px; border: 0; cursor: pointer; }
+.bd-foot .dl { height: 40px; padding: 0 18px; border-radius: 10px; font-size: 14px; border: 0; cursor: pointer; }
 .bd-foot .dl:disabled { opacity: .5; cursor: default; transform: none; }
 .bd-similar { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .bd-similar[hidden] { display: none; }
@@ -389,9 +391,9 @@ textarea.fld { min-height: 150px; resize: vertical; }
 .bd-similar .v { font: 600 12px var(--mono); color: var(--muted); }
 .bd-similar .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bd-similar .bst { font-size: 12px; color: var(--muted); }
-.bd-pics { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 20px 16px; }
+.bd-pics { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 20px; }
 .bd-pics[hidden] { display: none; }
-.bd-pic { position: relative; width: 92px; height: 72px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--bg2); }
+.bd-pic { position: relative; width: 96px; height: 72px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--bg2); }
 .bd-pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .2s; }
 .bd-pic[data-busy] img { opacity: .4; }
 .bd-pic[data-busy]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 8px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) 40%, transparent 40%) 0 0 / 250% 100%; animation: bd-load 1s linear infinite; }
@@ -402,13 +404,13 @@ textarea.fld { min-height: 150px; resize: vertical; }
 .bd-form[data-type="idea"] .bug-only { display: none; }
 .bd-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .bd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.bd-actions .dl { height: 40px; font-size: 14px; border: 0; cursor: pointer; }
+.bd-actions .dl { height: 40px; padding: 0 18px; border-radius: 10px; font-size: 14px; border: 0; cursor: pointer; }
 .bd-actions .dl:disabled { opacity: .5; cursor: default; transform: none; }
 .bd-msg { font-size: 13px; color: var(--muted); }
 .bd-msg[data-err] { color: #d9534f; }
 .bd-more[hidden] { display: none; }
 .bd-more { display: flex; justify-content: center; padding-top: 22px; }
-.bd-more button { height: 38px; padding: 0 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); font: 500 13.5px var(--sys); cursor: pointer; }
+.bd-more button { height: 40px; padding: 0 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); font: 500 13.5px var(--sys); cursor: pointer; }
 .bd-more button:hover { border-color: color-mix(in oklab, var(--fg) 25%, transparent); }
 .bd-edit { display: flex; flex-direction: column; gap: 10px; max-width: 70ch; }
 
@@ -455,7 +457,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
   .a-switch button { width: 46px; height: 46px; }
   .bd-head { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; } .bd-vote { width: 44px; height: 50px; }
   .bd-detail { padding-left: 0; } .bd-thread { padding-left: 14px; } .bd-c::before { left: -20px; } .bd-ev::before { left: -19px; }
-  .bd-in-title, .bd-in-body { padding-inline: 16px; } .bd-compose .bd-seg { margin-inline: 16px; } .bd-pics { padding-inline: 16px; } .bd-env-in input { width: 62px; padding-right: 8px; }
+  .bd-in-title, .bd-in-body { padding-inline: 16px; } .bd-compose .bd-seg { margin: 16px 16px 0; } .bd-bar { padding-inline: 16px; } .bd-pics { padding-inline: 16px; } .bd-env-in input { width: 62px; padding-right: 8px; } .bd-tool span { display: none; }
   .panes { height: 620px; } .pane { width: 120px; height: 200px; margin-left: -60px; border-radius: 18px; } .a-title { margin-top: -100px; }
 }
 </style>
@@ -469,7 +471,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
 </svg>
 <div class="wrap nav">
     <svg class="logo" viewBox="0 0 280 86" role="img" aria-label="Glide"><use href="#lockup"/></svg>
-    <div class="nav-r"><a class="ghost" href="#notes">패치노트</a><a class="ghost" href="#board">버그 · 개선</a><button class="theme" type="button" aria-label="테마 바꾸기"></button></div>
+    <div class="nav-r"><a class="ghost" href="#notes">패치노트</a><a class="ghost" href="#feedback">피드백</a><button class="theme" type="button" aria-label="테마 바꾸기"></button></div>
   </div>
   <header class="a-hero">
     <div class="panes" aria-hidden="true"><div class="panes-in" data-panes></div></div>
@@ -532,8 +534,8 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
     </ul>
     </div>
   </section>
-  <section class="wrap a-board" id="board" aria-labelledby="board-h">
-    <h2 class="sec-h" id="board-h">버그 · 개선</h2>
+  <section class="wrap a-board" id="feedback" aria-labelledby="feedback-h">
+    <h2 class="sec-h" id="feedback-h">피드백</h2>
     <div class="bd-side">
       <label class="bd-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.8"/><path d="m10.6 10.6 3.4 3.4"/></svg><input class="fld" type="search" data-q placeholder="검색" aria-label="글 검색" autocomplete="off"></label>
       <div class="bd-facet" data-facet="type" role="group" aria-label="종류">
@@ -561,7 +563,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px calc(40px + env(
           <textarea class="bd-in-body" name="body" maxlength="4000" aria-label="내용" required></textarea>
           <div class="bd-pics" data-pics hidden></div>
           <div class="bd-bar">
-            <button class="bd-tool" type="button" data-add><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="3" width="13" height="10" rx="2"/><circle cx="5.5" cy="6.5" r="1.1"/><path d="m14.5 10.5-3.5-3.5-6.5 6"/></svg>스크린샷</button>
+            <button class="bd-tool" type="button" data-add aria-label="스크린샷 추가"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="3" width="13" height="10" rx="2"/><circle cx="5.5" cy="6.5" r="1.1"/><path d="m14.5 10.5-3.5-3.5-6.5 6"/></svg><span>스크린샷</span></button>
             <label class="bd-env-in bug-only"><span>Glide</span><input name="appVersion" maxlength="40" value="0.3.0" aria-label="Glide 버전" autocomplete="off"></label>
             <label class="bd-env-in bug-only"><span>macOS</span><input name="osVersion" maxlength="40" placeholder="27.1" aria-label="macOS 버전" autocomplete="off"></label>
           </div>
@@ -838,12 +840,12 @@ if (panesBox) {
 })();
 </script>
 <script>
-/* 버그·개선 게시판. API는 같은 주소의 /api/(server/feedback). 사용자 글은 textContent로만 넣는다. */
+/* 피드백 게시판. API는 같은 주소의 /api/(server/feedback). 사용자 글은 textContent로만 넣는다. */
 (() => {
 const API = '/api';
 const PAGE = 20, MAX_PICS = 3, MAX_SIDE = 2400;
 const $ = (s, el = document) => el.querySelector(s);
-const sec = $('#board'); if (!sec) return;
+const sec = $('#feedback'); if (!sec) return;
 const list = $('[data-list]', sec), form = $('[data-form]', sec), F = form.elements, msg = $('[data-msg]', sec);
 const KIND = { bug: '버그', idea: '개선' };
 const STATUS = { open: '접수', progress: '진행 중', done: '완료', closed: '보류' };
@@ -1100,13 +1102,13 @@ async function admin(p, body) {
 }
 async function removePost(p, key) {
   if (!confirm('이 글을 지울까요? 댓글과 스크린샷도 함께 사라집니다.')) return;
-  try { await call(`/posts/${p.id}`, { method: 'DELETE', key }); delete mine.posts[p.id]; save('glide-feedback-mine', mine); posts = posts.filter(x => x.id !== p.id); openId = null; history.replaceState(null, '', location.pathname + '#board'); render(); }
+  try { await call(`/posts/${p.id}`, { method: 'DELETE', key }); delete mine.posts[p.id]; save('glide-feedback-mine', mine); posts = posts.filter(x => x.id !== p.id); openId = null; history.replaceState(null, '', location.pathname + '#feedback'); render(); }
   catch (e) { alert(e.message); }
 }
 
 async function toggle(id, scroll = false) {
   openId = openId === id ? null : id;
-  history.replaceState(null, '', location.pathname + (openId ? `#p-${openId}` : '#board'));
+  history.replaceState(null, '', location.pathname + (openId ? `#p-${openId}` : '#feedback'));
   render();
   if (!openId) return;
   const p = posts.find(x => x.id === id);
@@ -1236,7 +1238,7 @@ login.addEventListener('submit', async e => {
   e.preventDefault();
   const input = login.querySelector('input');
   adminKey = input.value.trim();
-  try { await call('/posts?admin=1'); setAdmin(adminKey); login.hidden = true; input.value = ''; history.replaceState(null, '', location.pathname + '#board'); threads.clear(); load(); }
+  try { await call('/posts?admin=1'); setAdmin(adminKey); login.hidden = true; input.value = ''; history.replaceState(null, '', location.pathname + '#feedback'); threads.clear(); load(); }
   catch (err) { adminKey = ''; input.value = ''; input.placeholder = '관리 키가 맞지 않습니다'; }
 });
 $('[data-logout]', sec).addEventListener('click', () => { setAdmin(''); threads.clear(); load(); });
