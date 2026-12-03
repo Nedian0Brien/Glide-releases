@@ -6,6 +6,19 @@
     <description>Glide 업데이트</description>
     <language>ko</language>
     <item>
+      <title>Glide 0.4.1</title>
+      <link>https://glide.projects.ai.kr/</link>
+      <sparkle:version>5</sparkle:version>
+      <sparkle:shortVersionString>0.4.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <pubDate>Thu, 03 Dec 2026 11:05:03 +0000</pubDate>
+      <description><![CDATA[<style>body{font:13px/1.5 -apple-system,sans-serif;color-scheme:light dark}h2{font-size:13px;margin:12px 0 4px}ul{margin:0;padding-left:18px}li{margin:3px 0}</style><h2>고친 점</h2>
+<ul>
+  <li>시스템 설정처럼 너비가 고정된 창의 오른쪽에 빈 공간이 남던 문제. 열이 창 너비에 맞춰 줄어들고, 다음 창이 바로 옆에 붙습니다.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/Nedian0Brien/Glide-releases/releases/download/v0.4.1/Glide-0.4.1-arm64.dmg" length="5414541" type="application/octet-stream" sparkle:edSignature="0YggTnDdE2J2d5N1Ob2rEEjmOizuCCb2BsRX9lGwMnuumOU0+QMPkvqXAOp3c9QBE0LL7Mz3mGt9DpzNSRWXAw=="/>
+    </item>
+    <item>
       <title>Glide 0.4.0</title>
       <link>https://glide.projects.ai.kr/</link>
       <sparkle:version>4</sparkle:version>
