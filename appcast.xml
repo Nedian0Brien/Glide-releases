@@ -6,6 +6,19 @@
     <description>Glide 업데이트</description>
     <language>ko</language>
     <item>
+      <title>Glide 0.4.2</title>
+      <link>https://glide.projects.ai.kr/</link>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>0.4.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <pubDate>Sat, 05 Dec 2026 18:32:06 +0000</pubDate>
+      <description><![CDATA[<style>body{font:13px/1.5 -apple-system,sans-serif;color-scheme:light dark}h2{font-size:13px;margin:12px 0 4px}ul{margin:0;padding-left:18px}li{margin:3px 0}</style><h2>고친 점</h2>
+<ul>
+  <li>덮개를 열어 Mac을 깨운 뒤 네 손가락 좌우 스와이프가 되지 않던 문제. Glide를 다시 실행하지 않아도 바로 다시 됩니다.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/Nedian0Brien/Glide-releases/releases/download/v0.4.2/Glide-0.4.2-arm64.dmg" length="5430925" type="application/octet-stream" sparkle:edSignature="A5KWA1xst0RqIh8zF+eIzqF5wS436fxqQbj41mkp15cdBNMAu5H1bNZeDKrLlXe45e7yMg4/TSZBn+MAdKxJDA=="/>
+    </item>
+    <item>
       <title>Glide 0.4.1</title>
       <link>https://glide.projects.ai.kr/</link>
       <sparkle:version>5</sparkle:version>
