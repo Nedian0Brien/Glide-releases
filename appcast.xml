@@ -6,6 +6,23 @@
     <description>Glide 업데이트</description>
     <language>ko</language>
     <item>
+      <title>Glide 0.4.6</title>
+      <link>https://glide.projects.ai.kr/</link>
+      <sparkle:version>10</sparkle:version>
+      <sparkle:shortVersionString>0.4.6</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <pubDate>Thu, 31 Dec 2026 01:16:51 +0000</pubDate>
+      <description><![CDATA[<style>body{font:13px/1.5 -apple-system,sans-serif;color-scheme:light dark}h2{font-size:13px;margin:12px 0 4px}ul{margin:0;padding-left:18px}li{margin:3px 0}</style><p>Glide 0.4.5에서 글을 편집할 때 <code>⇧⌘←</code> 또는 <code>⇧⌘→</code>를 누르면 줄을 선택하는 대신 창이 다른 모니터로 이동하던 문제를 수정했습니다.</p>
+<h2>⌨️ 모니터 이동 단축키 복원</h2>
+<p>창을 다른 모니터로 보내는 기본 단축키를 0.4.4와 동일하게 되돌렸습니다.</p>
+<ul>
+  <li><strong>왼쪽 모니터로 보내기</strong> — <code>⌃⌥⌘←</code></li>
+  <li><strong>오른쪽 모니터로 보내기</strong> — <code>⌃⌥⌘→</code></li>
+</ul>
+<p>직접 지정한 단축키는 유지됩니다. 줄 선택 키를 Glide에 직접 지정했다면 <strong>설정 › 단축키</strong>에서 해당 키를 변경하거나 꺼 주세요.</p>]]></description>
+      <enclosure url="https://github.com/Nedian0Brien/Glide-releases/releases/download/v0.4.6/Glide-0.4.6-arm64.dmg" length="5822605" type="application/octet-stream" sparkle:edSignature="bemo91kvu7m8aep7HT30Vv7xXCJ0L379eGs+ytz+kbeatjJtjYhcHFggWYDkezU8Fif/YdW1W7Ne3Jns3V+3Dw=="/>
+    </item>
+    <item>
       <title>Glide 0.4.5</title>
       <link>https://glide.projects.ai.kr/</link>
       <sparkle:version>9</sparkle:version>
