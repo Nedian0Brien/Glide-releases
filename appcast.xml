@@ -6,6 +6,22 @@
     <description>Glide 업데이트</description>
     <language>ko</language>
     <item>
+      <title>Glide 0.4.7</title>
+      <link>https://glide.projects.ai.kr/</link>
+      <sparkle:version>11</sparkle:version>
+      <sparkle:shortVersionString>0.4.7</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <pubDate>Thu, 31 Dec 2026 01:39:39 +0000</pubDate>
+      <description><![CDATA[<style>body{font:13px/1.5 -apple-system,sans-serif;color-scheme:light dark}h2{font-size:13px;margin:12px 0 4px}ul{margin:0;padding-left:18px}li{margin:3px 0}</style><p>외장 모니터를 뺐다가 다시 연결하면 Slide Over에 올려 둔 창이 바탕화면으로 내려가던 문제를 수정했습니다.</p>
+<h2>🖥️ 모니터가 바뀌어도 Slide Over 유지</h2>
+<ul>
+  <li>모니터를 분리하면 해당 화면의 Slide Over 창을 주 화면으로 옮깁니다. 주 화면에 이미 보이는 Slide Over 창이 있으면 옮겨 온 창은 잠시 접어 둡니다.</li>
+  <li>모니터를 다시 연결하면 각 창을 원래 화면으로 돌려놓고 고정 상태와 탭 순서를 유지합니다.</li>
+  <li>잠금 해제나 잠자기 복귀 직후 앱이 늦게 응답하면 창을 다시 확인해 복원합니다.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/Nedian0Brien/Glide-releases/releases/download/v0.4.7/Glide-0.4.7-arm64.dmg" length="5852301" type="application/octet-stream" sparkle:edSignature="dPsswQnKutH9i6n1mWuwPgux+1cuekgPEsoYI/qz/WB/youwYRPfN95kp+CC+btCncvXIyUuXYTy94F+J+mvDA=="/>
+    </item>
+    <item>
       <title>Glide 0.4.6</title>
       <link>https://glide.projects.ai.kr/</link>
       <sparkle:version>10</sparkle:version>
